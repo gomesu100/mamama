@@ -435,8 +435,7 @@ function horsePage(id){
     <tr><th>性別</th><td>${esc(dash(h.sex))}</td></tr>
     <tr><th>生年月日</th><td>${esc(dash(h.birth))}</td></tr>
     <tr><th>毛色</th><td>${esc(dash(h.color))}</td></tr>
-    ${row('馬名由来', esc(dash(h.origin)))}
-    ${(h.themes||[]).length?`<tr><th>名前テーマ</th><td>${h.themes.map(k=>{const t=THEME_MAP[k]; return t?`<a class="tbadge pink" href="#/theme/${k}">${t.icon} ${esc(t.label)}</a>`:'';}).join(' ')}</td></tr>`:''}
+    ${row('馬名由来', esc(dash(h.origin)) + ((h.themes||[]).length ? ' ' + h.themes.map(k=>{const t=THEME_MAP[k]; return t?`<a class="tbadge pink" href="#/theme/${k}">${t.icon} ${esc(t.label)}</a>`:'';}).join(' ') : ''))}
     ${hkName?`<tr><th>香港名</th><td>${esc(hkName)}</td></tr>`:''}
     <tr><th>厩舎</th><td><a href="#/trainer/${encodeURIComponent(h.stable)}">${esc(dash(h.stable))}</a></td></tr>
     <tr><th>父</th><td><a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a></td></tr>
@@ -760,7 +759,7 @@ function themePage(key){
 function themesPage(){
   app.innerHTML = `<div class="silkband"><div class="t">★ 名前テーマ ★</div><div class="s">公式の馬名由来に基づく名前の分類：全${THEMES.length}テーマ</div></div>
   <ul class="hlist">${THEMES.map(t=>{ const n = HORSES.filter(h=>(h.themes||[]).includes(t.key)).length; return n?`<li><a class="tbadge pink" href="#/theme/${t.key}">${t.icon} ${esc(t.label)}</a> <span class="small">${n}頭</span></li>`:''; }).join('')}</ul>
-  <p class="small">各馬ページの「名前テーマ」バッジからも、そのテーマの馬一覧へ飛べます。</p>`;
+  <p class="small">各馬ページの馬名由来の横にあるバッジからも、そのテーマの馬一覧へ飛べます。</p>`;
 }
 function titlesPage(){
   const m = {};
