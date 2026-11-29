@@ -144,6 +144,7 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .sirecard{border:1.5px solid #fbd9e2;border-radius:12px;padding:8px 10px;background:#fff}
 .sirecard .nm{font-weight:800;font-size:15px}
 .dsmark{color:#e88ca0;font-weight:800;font-size:11.5px}
+.fammark{color:#7d9bcf;font-weight:800;font-size:11.5px}
 .barchart{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;padding:14px 2px 2px;margin:6px 0 2px}
 .bc-col{display:flex;flex-direction:column;align-items:center;min-width:27px;flex:1}
 .bc-val{font-size:9.5px;color:#7c4457;font-weight:700;white-space:nowrap}
@@ -419,7 +420,7 @@ function horsePage(id){
   const sireKids = HORSES.filter(x=>x.id!==h.id && x.sire===h.sire);
   const sibHtml = (sibs.length || outSibs.length) ? `<p class="small">母：${esc(h.dam)}</p><ul class="hlist">${[...sibs.map(s=>({o:0, y:s.birth_year, html:`<li>${linkHorse(s)} <span class="bdg ${(s.sire===h.sire && h.sire)?'c9':'c0'}">${(s.sire===h.sire && h.sire?'全':'')+(s.birth_year<h.birth_year ? (s.sex==='牝'?'姉':'兄') : s.birth_year>h.birth_year ? (s.sex==='牝'?'妹':'弟') : (s.sex==='牝'?'姉妹':'兄弟'))}</span>${s.graded&&s.graded.length?` <span class="bdg gold">★重賞勝ち</span>`:''} <span class="small">父${esc(s.sire)}・${esc(s.birth_year)}年生</span></li>`})), ...outSibs.map(s=>({o:1, y:parseInt(s.year)||0, html:`<li>${esc(s.name && s.name!=='-' ? s.name : '未命名')} <span class="bdg ${(s.sire===h.sire && h.sire)?'c9':'c0'}">${(s.sire===h.sire && h.sire?'全':'')+((parseInt(s.year)||0)<h.birth_year ? (s.sex==='牝'?'姉':'兄') : (parseInt(s.year)||0)>h.birth_year ? (s.sex==='牝'?'妹':'弟') : (s.sex==='牝'?'姉妹':'兄弟'))}</span> <span class="small">父${esc(s.sire)}・${esc(s.year)}年生・${esc(s.sex)}${s.note?`・${esc(s.note)}`:''}</span></li>`}))].sort((a,b)=>a.y-b.y||a.o-b.o).map(x=>x.html).join('')}</ul>` : '';
   const damsireOf = d => { const m = /\(([^)]+)\)/.exec(d||''); return m ? m[1] : ''; };
-  const sireHtml = sireKids.length ? `<p style="margin:2px 0 4px"><b>父：${esc(h.sire)}</b></p><div class="siregrid">${sireKids.map(s=>`<div class="sirecard"><div class="nm">${faceImg(s)}${linkHorse(s)}</div><div class="small">母：${esc(s.dam)}${damsireOf(s.dam) && damsireOf(s.dam)===damsireOf(h.dam) ? ' <span class="dsmark">★母父同じ</span>' : ''}</div><div class="small">${esc(s.birth_year)}年生・${s.starts}戦${s.wins}勝</div></div>`).join('')}</div>` : '';
+  const sireHtml = sireKids.length ? `<p style="margin:2px 0 4px"><b>父：${esc(h.sire)}</b></p><div class="siregrid">${sireKids.map(s=>`<div class="sirecard"><div class="nm">${faceImg(s)}${linkHorse(s)}</div><div class="small">母：${esc(s.dam)}${damsireOf(s.dam) && damsireOf(s.dam)===damsireOf(h.dam) ? ' <span class="dsmark">★母父同じ</span>' : ''}${s.fno && h.fno && s.fno===h.fno ? ' <span class="fammark">★牝系同じ</span>' : ''}</div><div class="small">${esc(s.birth_year)}年生・${s.starts}戦${s.wins}勝</div></div>`).join('')}</div>` : '';
   const _tabs = [];
   if (sibHtml) _tabs.push(['sib', '兄弟馬', sibHtml]);
   if (kinHtml) _tabs.push(['kin', '近親の重賞馬', kinHtml]);
