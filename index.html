@@ -366,10 +366,51 @@ function ktab(btn, key){
   while (el && el.classList.contains('kpane')) { el.style.display = el.dataset.kp===key ? '' : 'none'; el = el.nextElementSibling; }
 }
 
+// --- 検索の正規化（ひらがな・ローマ字対応） ---
+const K2R = {ア:'a',イ:'i',ウ:'u',エ:'e',オ:'o',カ:'ka',キ:'ki',ク:'ku',ケ:'ke',コ:'ko',サ:'sa',シ:'shi',ス:'su',セ:'se',ソ:'so',タ:'ta',チ:'chi',ツ:'tsu',テ:'te',ト:'to',ナ:'na',ニ:'ni',ヌ:'nu',ネ:'ne',ノ:'no',ハ:'ha',ヒ:'hi',フ:'fu',ヘ:'he',ホ:'ho',マ:'ma',ミ:'mi',ム:'mu',メ:'me',モ:'mo',ヤ:'ya',ユ:'yu',ヨ:'yo',ラ:'ra',リ:'ri',ル:'ru',レ:'re',ロ:'ro',ワ:'wa',ヲ:'wo',ン:'n',ガ:'ga',ギ:'gi',グ:'gu',ゲ:'ge',ゴ:'go',ザ:'za',ジ:'ji',ズ:'zu',ゼ:'ze',ゾ:'zo',ダ:'da',ヂ:'ji',ヅ:'zu',デ:'de',ド:'do',バ:'ba',ビ:'bi',ブ:'bu',ベ:'be',ボ:'bo',パ:'pa',ピ:'pi',プ:'pu',ペ:'pe',ポ:'po',ァ:'a',ィ:'i',ゥ:'u',ェ:'e',ォ:'o',ャ:'ya',ュ:'yu',ョ:'yo',ヴ:'vu'};
+const K2R2 = {キャ:'kya',キュ:'kyu',キョ:'kyo',シャ:'sha',シュ:'shu',ショ:'sho',チャ:'cha',チュ:'chu',チョ:'cho',ニャ:'nya',ニュ:'nyu',ニョ:'nyo',ヒャ:'hya',ヒュ:'hyu',ヒョ:'hyo',ミャ:'mya',ミュ:'myu',ミョ:'myo',リャ:'rya',リュ:'ryu',リョ:'ryo',ギャ:'gya',ギュ:'gyu',ギョ:'gyo',ジャ:'ja',ジュ:'ju',ジョ:'jo',ヂャ:'ja',ヂュ:'ju',ヂョ:'jo',ビャ:'bya',ビュ:'byu',ビョ:'byo',ピャ:'pya',ピュ:'pyu',ピョ:'pyo',ファ:'fa',フィ:'fi',フェ:'fe',フォ:'fo',ティ:'ti',ディ:'di',トゥ:'tu',ドゥ:'du',ウィ:'wi',ウェ:'we',ウォ:'wo',ヴァ:'va',ヴィ:'vi',ヴェ:'ve',ヴォ:'vo',シェ:'she',ジェ:'je',チェ:'che',ツァ:'tsa',ツェ:'tse',ツォ:'tso'};
+function hira2kata(s){ return s.replace(/[ぁ-ん]/g, c=>String.fromCharCode(c.charCodeAt(0)+0x60)); }
+function kana2romaji(s){
+  s = hira2kata(s); let out='', i=0;
+  while(i<s.length){
+    const c2 = s.substr(i,2), c = s[i];
+    if(K2R2[c2]){ out+=K2R2[c2]; i+=2; continue; }
+    if(c==='ッ'){ const nx = K2R2[s.substr(i+1,2)] || K2R[s[i+1]] || ''; out += nx ? nx[0] : ''; i++; continue; }
+    if(c==='ー'){ const m = out.match(/[aiueo][^aiueo]*$/); if(m) out += m[0][0]; i++; continue; }
+    if(K2R[c]){ out+=K2R[c]; i++; continue; }
+    out+=c; i++;
+  }
+  return out;
+}
+function foldRomaji(s){
+  return s.toLowerCase()
+    .replace(/ou/g,'o').replace(/aa/g,'a').replace(/ii/g,'i').replace(/uu/g,'u').replace(/ee/g,'e').replace(/oo/g,'o')
+    .replace(/shi/g,'si').replace(/chi/g,'ti').replace(/tsu/g,'tu').replace(/ji/g,'zi').replace(/fu/g,'hu')
+    .replace(/sha/g,'sya').replace(/shu/g,'syu').replace(/sho/g,'syo').replace(/cha/g,'tya').replace(/chu/g,'tyu').replace(/cho/g,'tyo')
+    .replace(/ja/g,'zya').replace(/ju/g,'zyu').replace(/jo/g,'zyo')
+    .replace(/l/g,'r').replace(/v/g,'b').replace(/[^a-z0-9]/g,'');
+}
+function kanaKey(s){ return hira2kata(s).replace(/[\s　・=＝-]/g,''); }
+function queryRomaji(q){ return foldRomaji(/[a-zA-Z]/.test(q) ? q : kana2romaji(q)); }
+const _skCache = {};
+function horseKeys(h){
+  if(_skCache[h.id]) return _skCache[h.id];
+  const base = h.name + h.sire + h.dam + h.stable;
+  const en = (EXTRA.en||{})[h.id] || '';
+  return _skCache[h.id] = { kana: kanaKey(base), roma: foldRomaji(kana2romaji(base)) + '|' + foldRomaji(en) };
+}
+function searchHit(keys, q){
+  if(!q) return true;
+  const qk = kanaKey(q);
+  if(qk && keys.kana.includes(qk)) return true;
+  const qr = queryRomaji(q);
+  return !!qr && keys.roma.includes(qr);
+}
+
 function indexPage(filterYear){
   const chip = (g,v,l)=>`<button class="fchip${IDX_F[g]===v?' on':''}" data-fg="${g}" data-fv="${v}" onclick="fchip('${g}','${v}')">${l}</button>`;
   app.innerHTML = `<h1>全馬一覧</h1>
-  <input class="search" id="q" placeholder="馬名・父・母・調教師で検索">
+  <input class="search" id="q" placeholder="馬名・父・母・調教師・ローマ字で検索">
   <div class="fpanel">
     <div class="fh"><span style="cursor:pointer" onclick="ftoggle()">🎮 絞り込み <span id="farrow">${F_OPEN?'▾':'▸'}</span></span><span class="fcount" id="fcount"></span><button class="freset" onclick="freset()">リセット</button></div>
     <div id="fbody" style="${F_OPEN?'':'display:none'}">
@@ -383,7 +424,7 @@ function indexPage(filterYear){
   <div id="list"></div>`;
   const draw = (q)=>{
     const okF = h => (!IDX_F.dec || (h.birth_year||'').startsWith(IDX_F.dec)) && (!IDX_F.sex || h.sex===IDX_F.sex) && (!IDX_F.coat || h.color===IDX_F.coat) && (!IDX_F.crown || crownOf(h.name)===IDX_F.crown) && (!IDX_F.feat || (IDX_F.feat==='graded' ? h.graded_wins.length>0 : h.class_label===IDX_F.feat));
-    const list = HORSES.filter(h=>okF(h) && (!q || (h.name+h.sire+h.dam+h.stable).includes(q)));
+    const list = HORSES.filter(h=>okF(h) && searchHit(horseKeys(h), q));
     const fc = document.getElementById('fcount'); if (fc) fc.textContent = `${list.length}頭該当`;
     const groups = {};
     list.forEach(h=>{ (groups[h.birth_year||'不明'] ||= []).push(h); });
@@ -662,10 +703,10 @@ function rivalsPage(){
   const rows = rivalRows();
   app.innerHTML = `<h1>対戦馬（全${rows.length.toLocaleString()}頭）</h1>
   <p class="small">寺田千代乃氏所有馬と対戦した馬を、名前で検索できます。はじめは対戦回数の多い順に100頭を表示しています。先着・後着は所有馬から見た回数です。</p>
-  <input class="search" id="q" placeholder="対戦馬の名前で検索">
+  <input class="search" id="q" placeholder="対戦馬の名前・ローマ字で検索">
   <div id="list"></div>`;
   const draw = (q)=>{
-    const matched = q ? rows.filter(r=>r.name.includes(q)) : rows;
+    const matched = q ? rows.filter(r=>searchHit(r._keys || (r._keys = { kana: kanaKey(r.name), roma: foldRomaji(kana2romaji(r.name)) }), q)) : rows;
     const list = matched.slice(0, q ? 200 : 100);
     document.getElementById('list').innerHTML = `<ul class="hlist">${list.map(r=>`<li><a href="#/opp/${encodeURIComponent(r.name)}">${esc(r.name)}</a> <span class="small">対戦${r.n}回（所有馬${r.nh}頭と対戦）・所有馬の先着${r.ahead}回／後着${r.behind}回</span></li>`).join('')}</ul>` + (matched.length > list.length ? `<p class="small">※${matched.length}頭中 ${list.length}頭まで表示しています。名前をもう少し絞ってください。</p>` : '');
   };
