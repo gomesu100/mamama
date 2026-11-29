@@ -923,6 +923,7 @@ function yearPage(y){
   ev.sort((a, b) => a.date.localeCompare(b.date));
   app.innerHTML = `<h1>${y}年のクロニクル</h1><p class="small"><a href="#/chronicle">年一覧へ</a>／全${ev.length}件</p><ul class="hlist">${ev.map(e => `<li><span class="small">${esc(e.date)}</span> ${e.icon} ${e.html}</li>`).join('')}</ul>`;
 }
+function genName(y){ return String((+y+3)%100).padStart(2,'0') + '世代'; }
 function prizeSum(h){ return (h.races||[]).reduce((a,r)=>a + (parseFloat(String(r.prize).replace(/[^0-9.]/g,'')) || 0), 0); }
 function fmtPrize(v){ return v >= 10000 ? (Math.round(v/100)/100).toLocaleString() + '億円' : Math.round(v).toLocaleString() + '万円'; }
 function genStats(y){
@@ -942,7 +943,7 @@ function genPage(y){
   const ms = g.members.slice().sort((a,b)=> b.wins-a.wins || prizeSum(b)-prizeSum(a) || a.id.localeCompare(b.id));
   const yi = years.indexOf(y);
   const prevY = years[yi-1], nextY = years[yi+1];
-  app.innerHTML = `<h1>${esc(y)}年生まれ（${g.n}頭）</h1>
+  app.innerHTML = `<h1>${esc(y)}年生まれ・${genName(y)}（${g.n}頭）</h1>
   <div class="cards">
     <div class="card"><div class="n">${g.starts}戦${g.wins}勝</div><div class="l">世代の通算成績</div></div>
     <div class="card"><div class="n">${g.starts ? g.rate.toFixed(1)+'%' : '—'}</div><div class="l">勝率</div></div>
@@ -953,7 +954,7 @@ function genPage(y){
   <p><a class="tag" href="#/gens">🏆 世代対決まとめへ →</a></p>
   <h2>メンバー（勝利数順）</h2>
   <ul class="hlist">${ms.map(h=>`<li>${faceImg(h)}${linkHorse(h)}${h.graded_wins.length?` <span style="color:#e6a817">${'★'.repeat(h.graded_wins.length)}</span>`:''} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('')}</ul>
-  <p class="small">${prevY?`<a href="#/gen/${prevY}">← ${prevY}年生</a>　`:''}<a href="#/">トップへ</a>${nextY?`　<a href="#/gen/${nextY}">${nextY}年生 →</a>`:''}</p>`;
+  <p class="small">${prevY?`<a href="#/gen/${prevY}">← ${prevY}年生・${genName(prevY)}</a>　`:''}<a href="#/">トップへ</a>${nextY?`　<a href="#/gen/${nextY}">${nextY}年生・${genName(nextY)} →</a>`:''}</p>`;
 }
 function gensPage(){
   const years = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort();
@@ -971,11 +972,11 @@ function gensPage(){
     return `<h2>${c.label}</h2>` + rows.map(g=>{
       const ok = c.ok(g) && max>0;
       const top = ok && c.val(g)===max;
-      return `<div class="genbar${top?' top':''}${ok?'':' dim'}"><span class="gl"><a href="#/gen/${g.year}">${g.year}年</a>（${g.n}頭）</span><span class="gt"><div class="gf" style="width:${ok?Math.max(2, c.val(g)/max*100):0}%"></div></span><span class="gv">${top?'👑 ':''}${ok?c.fmt(g):'—'}</span></div>`;
+      return `<div class="genbar${top?' top':''}${ok?'':' dim'}"><span class="gl"><a href="#/gen/${g.year}">${g.year}年・${genName(g.year)}</a>（${g.n}頭）</span><span class="gt"><div class="gf" style="width:${ok?Math.max(2, c.val(g)/max*100):0}%"></div></span><span class="gv">${top?'👑 ':''}${ok?c.fmt(g):'—'}</span></div>`;
     }).join('');
   };
   app.innerHTML = `<h1>世代対決まとめ</h1>
-  <p class="small">生まれ年（世代）ごとに集計した比較です。数値はwiki収録レースの通算（他馬主時代の成績も含みます）。勝率は世代の合計出走が20戦以上の世代だけを対象にしています。各世代の名前から世代ページへ飛べます。</p>
+  <p class="small">生まれ年（世代）ごとに集計した比較です。世代名は、その世代が3歳だった年で呼ぶ競馬の慣例に合わせています（例：2019年生まれ＝22世代）。数値はwiki収録レースの通算（他馬主時代の成績も含みます）。勝率は世代の合計出走が20戦以上の世代だけを対象にしています。各世代の名前から世代ページへ飛べます。</p>
   ${cats.map(sec).join('')}`;
 }
 
