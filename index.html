@@ -99,6 +99,13 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 ul.hlist{list-style:none;padding:0}
 ul.hlist li{padding:7px 10px;border:1.5px solid #f7e3ea;border-radius:10px;background:#fff;margin:6px 0;box-shadow:0 2px 6px rgba(209,78,126,.05)}
 .tag{display:inline-block;background:#fdeef2;border:1.5px solid var(--line);border-radius:999px;padding:1px 11px;font-size:12.5px;margin:2px 2px 2px 0;font-weight:600}
+.genbar{display:flex;align-items:center;gap:8px;margin:3px 0}
+.genbar .gl{width:118px;text-align:right;font-size:12.5px;flex:none}
+.genbar .gt{flex:1;background:#fdf0f4;border-radius:6px;height:16px}
+.genbar .gf{height:100%;background:#f4a7bd;border-radius:6px;min-width:2px}
+.genbar.top .gf{background:linear-gradient(90deg,#d99a16,#f2c94c)}
+.genbar .gv{width:110px;font-size:12.5px;flex:none}
+.genbar.dim{opacity:.45}
 a.tag{text-decoration:none;color:#a03a5c}
 a.tag:hover{background:#fbd9e2}
 .search{width:100%;padding:11px 14px;font-size:16px;border:2px solid var(--line);border-radius:999px;margin:10px 0;background:#fff;outline:none}
@@ -257,7 +264,7 @@ function home(){
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,10); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><ul class="hlist">${graded.map(h=>`<li>${linkHorse(h)} <span style="color:#e6a817;letter-spacing:1px">${'★'.repeat(h.graded.length)}</span> <span class="small">重賞${h.graded.length}勝：${esc(h.graded_wins.join('、'))}</span></li>`).join('')}</ul>
   <h2>現役馬</h2><ul class="hlist">${active.map(h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.stable)}・父${esc(h.sire)}</span></li>`).join('')}</ul>
-  <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/index">${y}年生</a>`).join(' ')}</p>`;
+  <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/gen/${y}">${y}年生</a>`).join(' ')}</p>`;
 }
 
 function atab(t, btn){
@@ -916,6 +923,62 @@ function yearPage(y){
   ev.sort((a, b) => a.date.localeCompare(b.date));
   app.innerHTML = `<h1>${y}年のクロニクル</h1><p class="small"><a href="#/chronicle">年一覧へ</a>／全${ev.length}件</p><ul class="hlist">${ev.map(e => `<li><span class="small">${esc(e.date)}</span> ${e.icon} ${e.html}</li>`).join('')}</ul>`;
 }
+function prizeSum(h){ return (h.races||[]).reduce((a,r)=>a + (parseFloat(String(r.prize).replace(/[^0-9.]/g,'')) || 0), 0); }
+function fmtPrize(v){ return v >= 10000 ? (Math.round(v/100)/100).toLocaleString() + '億円' : Math.round(v).toLocaleString() + '万円'; }
+function genStats(y){
+  const ms = HORSES.filter(h=>h.birth_year===y);
+  const starts = ms.reduce((a,h)=>a+h.starts,0), wins = ms.reduce((a,h)=>a+h.wins,0);
+  return { year: y, members: ms, n: ms.length, starts, wins,
+    rate: starts ? wins/starts*100 : 0,
+    gradedHorses: ms.filter(h=>h.graded_wins.length).length,
+    gradedWins: ms.reduce((a,h)=>a+h.graded.length,0),
+    active: ms.filter(h=>h.active).length,
+    prize: ms.reduce((a,h)=>a+prizeSum(h),0) };
+}
+function genPage(y){
+  const years = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort();
+  if(!years.includes(y)){ app.innerHTML = '<p>その世代は見つかりません。</p>'; return; }
+  const g = genStats(y);
+  const ms = g.members.slice().sort((a,b)=> b.wins-a.wins || prizeSum(b)-prizeSum(a) || a.id.localeCompare(b.id));
+  const yi = years.indexOf(y);
+  const prevY = years[yi-1], nextY = years[yi+1];
+  app.innerHTML = `<h1>${esc(y)}年生まれ（${g.n}頭）</h1>
+  <div class="cards">
+    <div class="card"><div class="n">${g.starts}戦${g.wins}勝</div><div class="l">世代の通算成績</div></div>
+    <div class="card"><div class="n">${g.starts ? g.rate.toFixed(1)+'%' : '—'}</div><div class="l">勝率</div></div>
+    <div class="card"><div class="n">${g.gradedHorses}頭</div><div class="l">重賞勝ち馬（重賞${g.gradedWins}勝）</div></div>
+    <div class="card"><div class="n">${g.active}頭</div><div class="l">現役</div></div>
+    <div class="card"><div class="n">${fmtPrize(g.prize)}</div><div class="l">賞金合計（収録分）</div></div>
+  </div>
+  <p><a class="tag" href="#/gens">🏆 世代対決まとめへ →</a></p>
+  <h2>メンバー（勝利数順）</h2>
+  <ul class="hlist">${ms.map(h=>`<li>${faceImg(h)}${linkHorse(h)}${h.graded_wins.length?` <span style="color:#e6a817">${'★'.repeat(h.graded_wins.length)}</span>`:''} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('')}</ul>
+  <p class="small">${prevY?`<a href="#/gen/${prevY}">← ${prevY}年生</a>　`:''}<a href="#/">トップへ</a>${nextY?`　<a href="#/gen/${nextY}">${nextY}年生 →</a>`:''}</p>`;
+}
+function gensPage(){
+  const years = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort();
+  const gs = years.map(genStats);
+  const cats = [
+    { label: '勝利数', val: g=>g.wins, fmt: g=>`${g.wins}勝（${g.starts}戦）`, ok: g=>g.starts>0 },
+    { label: '勝率', val: g=>g.rate, fmt: g=>g.rate.toFixed(1)+'%', ok: g=>g.starts>=20 },
+    { label: '重賞勝ち馬', val: g=>g.gradedHorses, fmt: g=>`${g.gradedHorses}頭・重賞${g.gradedWins}勝`, ok: g=>g.gradedHorses>0 },
+    { label: '賞金合計（収録分）', val: g=>g.prize, fmt: g=>fmtPrize(g.prize), ok: g=>g.prize>0 },
+    { label: '現役馬', val: g=>g.active, fmt: g=>`${g.active}頭`, ok: g=>g.active>0 },
+  ];
+  const sec = c => {
+    const rows = gs.slice().sort((a,b)=> c.val(b)-c.val(a) || a.year.localeCompare(b.year));
+    const max = Math.max(...rows.filter(c.ok).map(c.val), 0);
+    return `<h2>${c.label}</h2>` + rows.map(g=>{
+      const ok = c.ok(g) && max>0;
+      const top = ok && c.val(g)===max;
+      return `<div class="genbar${top?' top':''}${ok?'':' dim'}"><span class="gl"><a href="#/gen/${g.year}">${g.year}年</a>（${g.n}頭）</span><span class="gt"><div class="gf" style="width:${ok?Math.max(2, c.val(g)/max*100):0}%"></div></span><span class="gv">${top?'👑 ':''}${ok?c.fmt(g):'—'}</span></div>`;
+    }).join('');
+  };
+  app.innerHTML = `<h1>世代対決まとめ</h1>
+  <p class="small">生まれ年（世代）ごとに集計した比較です。数値はwiki収録レースの通算（他馬主時代の成績も含みます）。勝率は世代の合計出走が20戦以上の世代だけを対象にしています。各世代の名前から世代ページへ飛べます。</p>
+  ${cats.map(sec).join('')}`;
+}
+
 function route(){
   const hash = location.hash || '#/';
   const parts = hash.replace(/^#\//,'').split('/');
@@ -945,6 +1008,8 @@ function route(){
   else if(page==='owner') ownerPage();
   else if(page==='calendar') calendarPage();
   else if(page==='chronicle') chroniclePage();
+  else if(page==='gen') genPage(parts[1]);
+  else if(page==='gens') gensPage();
   else if(page==='year') yearPage(parts[1]);
   else if(page==='family'){ const f=decodeURIComponent(parts.slice(1).join('/')); listPage('牝系 '+f, h=>h.fno===f, h=>`<li>${linkHorse(h)} <span class="small">母${esc(damName(h.dam))}・${esc(h.birth_year)}年生</span></li>`); }
   else if(page==='sire') sirePage(decodeURIComponent(parts.slice(1).join('/')));
