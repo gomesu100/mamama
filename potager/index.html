@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>ポタジェまとめWiki</title>
+<style>
+  :root{
+    --green:#3e7c4f; --green-dark:#2c5a39; --green-soft:#e7f2e4;
+    --leaf:#7fb069; --tomato:#d95d39; --cream:#fbf8f1; --soil:#4a3f35;
+    --card:#ffffff; --line:#dfe8da; --muted:#7a7268;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--cream); color:var(--soil); line-height:1.7;
+    background-image:radial-gradient(circle, #dcebd6 1.6px, transparent 1.7px);
+    background-size:26px 26px;
+  }
+  header{
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color:#fff; padding:26px 16px 20px; text-align:center;
+  }
+  header h1{font-size:1.7rem; letter-spacing:.04em;}
+  header h1 .veg{font-size:1.3rem;}
+  header p{opacity:.92; font-size:.92rem; margin-top:4px;}
+  nav{
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+    padding:12px 10px 2px;
+  }
+  nav a{
+    text-decoration:none; color:var(--green-dark); background:#fff;
+    border:1.5px solid var(--leaf); border-radius:999px; padding:5px 16px;
+    font-size:.92rem; font-weight:600;
+  }
+  nav a.on{background:var(--green); color:#fff; border-color:var(--green);}
+  main{max-width:860px; margin:0 auto; padding:18px 14px 48px;}
+  .card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:16px;
+    padding:18px 18px 14px; margin-bottom:16px;
+    box-shadow:0 2px 8px rgba(62,124,79,.07);
+  }
+  h2{
+    font-size:1.15rem; color:var(--green-dark); margin-bottom:10px;
+    border-left:6px solid var(--leaf); padding-left:9px;
+  }
+  h2 .accent{color:var(--tomato);}
+  table{width:100%; border-collapse:collapse; font-size:.93rem;}
+  th,td{padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;}
+  th{color:var(--muted); font-weight:600; white-space:nowrap; width:32%;}
+  .kv th{width:30%;}
+  .big{font-size:1.28rem; font-weight:700; color:var(--green-dark);}
+  .gold{
+    display:inline-block; background:linear-gradient(135deg,#f6c453,#e8a020);
+    color:#fff; font-weight:700; border-radius:8px; padding:2px 12px; font-size:.95rem;
+  }
+  .pill{
+    display:inline-block; background:var(--green-soft); color:var(--green-dark);
+    border-radius:999px; padding:1px 11px; font-size:.83rem; font-weight:600; margin:2px 2px 2px 0;
+  }
+  .pill.tomato{background:#fbe9e2; color:var(--tomato);}
+  .mare-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
+  .mare{
+    border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff;
+  }
+  .mare .mname{font-weight:700; font-size:1.03rem; color:var(--green-dark);}
+  .mare .meta{font-size:.85rem; color:var(--soil); margin-top:3px;}
+  .mare .due{margin-top:6px; font-size:.85rem;}
+  .mare .due b{color:var(--tomato);}
+  .note{font-size:.85rem; color:var(--tomato); font-weight:600;}
+  .small{font-size:.85rem; color:var(--muted);}
+  .race-table th{width:auto;}
+  .race-table td, .race-table th{white-space:nowrap; font-size:.86rem; padding:5px 6px;}
+  .race-wrap{overflow-x:auto;}
+  .win{font-weight:700; color:var(--tomato);}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; padding:0 12px 30px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="veg">🥕</span> ポタジェまとめWiki <span class="veg">🍅</span></h1>
+  <p>大阪杯馬ポタジェと、その産駒たちを追いかけるページ</p>
+</header>
+<nav id="nav">
+  <a href="#/" data-r="">トップ</a>
+  <a href="#/profile" data-r="profile">ポタジェ本馬</a>
+  <a href="#/mares" data-r="mares">種付牝馬 2026</a>
+  <a href="#/foals" data-r="foals">産駒</a>
+</nav>
+<main id="app"></main>
+<footer>ポタジェまとめWiki（リンク限定公開）</footer>
+
+<script>
+const PROFILE = {"name": "ポタジェ", "en": "Potager", "hk": "菜圃向榮", "sex": "牡", "birth": "2017/02/04", "color": "鹿毛", "sire": "ディープインパクト", "dam": "ジンジャーパンチ", "damsire": "Awesome Again", "fno": "16-d", "breeder": "ノーザンファーム（安平町）", "owner": "金子真人ホールディングス(株)", "trainer": "栗東・友道康夫", "sale": "2億520万円（2018年 セレクトセール）", "record": "24戦6勝", "prize": "3億6,282万6,000円", "bigwin": "大阪杯（G1・2022）", "nameorigin": "フランス語で「家庭菜園」", "retired": "2025/05/21", "stud": "2026年 イーストスタッド（浦河町）にスタッドイン", "fee": "50万円（受胎条件）／80万円（出生条件）", "jbis": "0001233187", "netkeiba": "2017105376"};
+const MARES = [["カプレーゼ", "2009", "アグネスデジタル", "メモラブルワーズ", "23-b", "浦河町", "丸幸小林牧場", "2026/02/16", "2027/01/16", "再交配（マジェスティックウォリアー）"], ["アトレヴィード", "2015", "ルーラーシップ", "クラヴェジーナ", "8-f", "浦河町", "高村牧場", "2026/03/11", "2027/02/11", "-"], ["スパイツサージュ", "2020", "Speightstown", "Nodiac", "11-e", "新ひだか町", "株式会社 千里ファーム", "2026/03/13", "2027/02/13", "-"], ["エペルネ", "2015", "ルーラーシップ", "ブレンダ", "12-c", "新ひだか町", "乾 皆雄", "2026/04/01", "2027/03/01", "-"], ["ルビーカサブランカ", "2017", "キングカメハメハ", "ムードインディゴ", "1-l", "安平町", "ノーザンファーム", "2026/04/03", "2027/03/03", "-"], ["ハマヒルガオ", "2013", "クロフネ", "ミスアンコール", "4-r", "新ひだか町", "千代田牧場", "2026/05/01", "2027/04/01", "-"], ["ツバキエンジェル", "2018", "フォーティナイナーズサン", "ユキノマーガレット", "3-l", "浦河町", "グランデファーム", "2026/05/05", "2027/04/05", "-"], ["バニーテール", "2014", "カネヒキリ", "ウィンターコスモス", "2-r", "日高町", "日高大洋牧場", "2026/05/08", "2027/04/08", "-"], ["ウィットウォーター", "2011", "ヨハネスブルグ", "バイオレントハート", "22-d", "浦河町", "チェスナットファーム", "2026/05/09", "2027/04/09", "-"], ["マジェスティカ", "2011", "Street Sense", "Miles of Style", "1-s", "新冠町", "ハクツ牧場", "2026/05/10", "2027/04/10", "-"], ["ムーランドール", "2020", "シャンハイボビー", "フラワーシップ", "16-h", "浦河町", "布施牧場", "2026/05/16", "2027/04/16", "-"], ["シンシアズフューリー", "2012", "Utopia", "Send for an Angel", "18", "新ひだか町", "株式会社 アフリートファーム", "2026/05/19", "2027/04/19", "-"], ["イエロースター", "2013", "サウスヴィグラス", "アサティスジョオー", "3-l", "浦河町", "グランデファーム", "2026/06/04", "2027/05/04", "-"]];
+const RACES = [];
+
+const P = PROFILE;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function profileTable(){
+  const rows = [
+    ['欧字名', P.en + '（香港名：' + P.hk + '）'],
+    ['性別・生年月日', P.sex + '・' + P.birth],
+    ['毛色', P.color],
+    ['父', P.sire],
+    ['母', P.dam + '（父：' + P.damsire + '）'],
+    ['牝系', 'FNo ' + P.fno],
+    ['生産', P.breeder],
+    ['馬主', P.owner],
+    ['厩舎', P.trainer],
+    ['セリ', P.sale],
+    ['戦績', P.record + '／賞金 ' + P.prize],
+    ['主な勝ち鞍', P.bigwin],
+    ['馬名由来', P.nameorigin],
+    ['中央抹消日', P.retired],
+    ['種牡馬', P.stud],
+    ['種付料', P.fee],
+  ];
+  return '<table class="kv">' + rows.map(r =>
+    '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>';
+}
+
+function raceTable(){
+  if(!RACES || !RACES.length){
+    return '<p class="small">戦績の詳細は準備中です。</p>';
+  }
+  const head = ['日付','場所','R','レース名','距離','着順','騎手','斤量','馬体重','賞金'];
+  let h = '<div class="race-wrap"><table class="race-table"><tr>' + head.map(x=>'<th>'+x+'</th>').join('') + '</tr>';
+  for(const r of RACES){
+    // r: 26-col sheet row
+    const fin = r[16];
+    h += '<tr>'
+      + '<td>' + esc(r[0]) + '</td>'
+      + '<td>' + esc(r[4]) + '</td>'
+      + '<td>' + esc(r[5]) + 'R</td>'
+      + '<td>' + esc(r[11]) + (r[9] && r[9] !== '-' ? ' <span class="pill">' + esc(r[9]) + '</span>' : '') + '</td>'
+      + '<td>' + esc(r[7]) + esc(r[8]) + 'm</td>'
+      + '<td class="' + (fin === '1' ? 'win' : '') + '">' + esc(fin) + '着</td>'
+      + '<td>' + esc(r[17]) + '</td>'
+      + '<td>' + esc(r[18]) + '</td>'
+      + '<td>' + esc(r[21]) + (r[22] && r[22] !== '-' ? '(' + esc(r[22]) + ')' : '') + '</td>'
+      + '<td>' + esc(r[23]) + '</td>'
+      + '</tr>';
+  }
+  return h + '</table></div>';
+}
+
+function mareCard(m){
+  // m: [名前,生年,父,母,FNo,町,飼養者,種付日,出産予定日,備考]
+  return '<div class="mare">'
+    + '<div class="mname">' + esc(m[0]) + ' <span class="small">(' + esc(m[1]) + '年生)</span></div>'
+    + '<div class="meta">' + esc(m[2]) + ' × ' + esc(m[3]) + '</div>'
+    + '<div class="meta">牝系 ' + esc(m[4]) + '／' + esc(m[6]) + '（' + esc(m[5]) + '）</div>'
+    + '<div class="due">種付 ' + esc(m[7]) + ' → お産予定 <b>' + esc(m[8]) + '</b></div>'
+    + (m[9] && m[9] !== '-' ? '<div class="note">' + esc(m[9]) + '</div>' : '')
+    + '</div>';
+}
+
+function homePage(){
+  const dueList = MARES.slice().sort((a,b)=> a[8] < b[8] ? -1 : 1)
+    .map(m => '<span class="pill">' + esc(m[8].slice(5)) + ' ' + esc(m[0]) + '</span>').join('');
+  return ''
+  + '<div class="card"><h2>🌱 ポタジェについて</h2>'
+  + '<p><span class="big">' + esc(P.name) + '</span>（' + esc(P.en) + '）は、ディープインパクト産駒の大阪杯馬。'
+  + '2026年からイーストスタッド（浦河町）で種牡馬として供用が始まりました。</p>'
+  + '<p style="margin-top:8px;"><span class="gold">🏆 大阪杯（G1・2022）優勝</span></p>'
+  + '<p style="margin-top:8px;">戦績 ' + esc(P.record) + '／賞金 ' + esc(P.prize) + '<br>'
+  + '馬名由来はフランス語で「家庭菜園」。このサイトは、ポタジェと2027年に生まれてくる初年度産駒たちを追いかけるまとめページです。</p></div>'
+  + '<div class="card"><h2>🥬 初年度の種付（2026年）</h2>'
+  + '<p>種付頭数は <b>13頭</b>。お産は2027年1月〜5月の予定です。</p>'
+  + '<p style="margin-top:6px;">' + dueList + '</p>'
+  + '<p class="small" style="margin-top:6px;">詳しくは「種付牝馬 2026」ページへ。</p></div>'
+  + '<div class="card"><h2>🍅 家族</h2>'
+  + '<p>半妹の<b>ゼンジンジャー</b>（2023年生・キズナ×ジンジャーパンチ、母のラストクロップ）は米国へ輸出され、未出走のまま繁殖入り。2026年3月にマインドフレームを受胎しています。</p></div>';
+}
+
+function profilePage(){
+  return ''
+  + '<div class="card"><h2>🐴 ポタジェ本馬プロフィール</h2>' + profileTable() + '</div>'
+  + '<div class="card"><h2>🏇 戦績（' + esc(P.record) + '）</h2>' + raceTable() + '</div>'
+  + '<div class="card"><h2>🍅 家族</h2>'
+  + '<p>母ジンジャーパンチはBCディスタフを勝った米国の名牝。半妹ゼンジンジャー（キズナ産駒）は2024年セレクトセール1歳で6,800万円で落札され、2025年2月に米国へ輸出されました。未出走のまま繁殖入りし、2026年3月にマインドフレームを受胎しています。</p></div>';
+}
+
+function maresPage(){
+  return ''
+  + '<div class="card"><h2>🥬 種付牝馬 2026（13頭）</h2>'
+  + '<p class="small">ポタジェの種牡馬としての初年度。種付日の昇順です。お産予定日は目安です。</p>'
+  + '<div class="mare-grid" style="margin-top:12px;">' + MARES.map(mareCard).join('') + '</div></div>';
+}
+
+function foalsPage(){
+  const dueList = MARES.slice().sort((a,b)=> a[8] < b[8] ? -1 : 1)
+    .map(m => '<tr><td>' + esc(m[8]) + '</td><td>' + esc(m[0]) + '</td><td>' + esc(m[2]) + ' × ' + esc(m[3]) + '</td></tr>').join('');
+  return ''
+  + '<div class="card"><h2>🌼 産駒</h2>'
+  + '<p>初年度産駒は <b>2027年生まれ</b>、デビューは2029年の見込みです。生まれてきたら、ここに1頭ずつページを作っていきます。</p></div>'
+  + '<div class="card"><h2>📅 2027年のお産予定</h2>'
+  + '<table><tr><th>出産予定日</th><th>母</th><th>母の血統</th></tr>' + dueList + '</table>'
+  + '<p class="small" style="margin-top:6px;">※カプレーゼは再交配（マジェスティックウォリアー）のため、ポタジェ産駒は生まれません。</p></div>';
+}
+
+function render(){
+  const hash = location.hash.replace(/^#\/?/, '');
+  const app = document.getElementById('app');
+  document.querySelectorAll('#nav a').forEach(a => {
+    a.classList.toggle('on', a.dataset.r === hash);
+  });
+  if(hash === 'profile') app.innerHTML = profilePage();
+  else if(hash === 'mares') app.innerHTML = maresPage();
+  else if(hash === 'foals') app.innerHTML = foalsPage();
+  else app.innerHTML = homePage();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
