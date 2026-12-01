@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>ポタジェまとめWiki</title>
+<title>ポタジェ産駒Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
@@ -72,6 +72,7 @@
     border-radius:999px; padding:1px 11px; font-size:.83rem; font-weight:600; margin:2px 2px 2px 0;
   }
   .pill.tomato{background:#efe7f7; color:var(--tomato);}
+  a.pill{text-decoration:none;}
   .mare-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
   .mare{
     border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff;
@@ -104,8 +105,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="veg">🥕</span> ポタジェまとめWiki <span class="veg">🍅</span></h1>
-  <p>大阪杯馬ポタジェと、その産駒たちを追いかけるページ</p>
+  <h1><span class="veg">🥕</span> ポタジェ産駒Wiki <span class="veg">🍅</span></h1>
   <div class="saw"></div>
 </header>
 <nav id="nav">
@@ -115,7 +115,7 @@
   <a href="#/foals" data-r="foals">産駒</a>
 </nav>
 <main id="app"></main>
-<footer>ポタジェまとめWiki（リンク限定公開）</footer>
+<footer>ポタジェ産駒Wiki（リンク限定公開）</footer>
 
 <script>
 const PROFILE = {"name": "ポタジェ", "en": "Potager", "hk": "菜圃向榮", "sex": "牡", "birth": "2017/02/04", "color": "鹿毛", "sire": "ディープインパクト", "dam": "ジンジャーパンチ", "damsire": "Awesome Again", "fno": "16-d", "breeder": "ノーザンファーム（安平町）", "owner": "金子真人ホールディングス(株)", "trainer": "栗東・友道康夫", "sale": "2億520万円（2018年 セレクトセール）", "record": "24戦6勝", "prize": "3億6,282万6,000円", "bigwin": "大阪杯（G1・2022）", "nameorigin": "フランス語で「家庭菜園」", "retired": "2025/05/21", "stud": "2026年 イーストスタッド（浦河町）にスタッドイン", "fee": "50万円（受胎条件）／80万円（出生条件）", "jbis": "0001233187", "netkeiba": "2017105376"};
@@ -210,7 +210,7 @@ function mareCard(m, i){
     + '<div class="mname"><a href="#/mare/' + i + '">' + esc(m[0]) + '</a> <span class="small">(' + esc(m[1]) + '年生)</span></div>'
     + '<div class="meta">' + esc(m[2]) + ' × ' + esc(m[3]) + '</div>'
     + '<div class="meta">牝系 ' + esc(m[4]) + '／' + esc(m[6]) + '（' + esc(m[5]) + '）</div>'
-    + '<div class="due">種付 ' + esc(m[7]) + ' → お産予定 <b>' + esc(m[8]) + '</b></div>'
+    + '<div class="due">種付 ' + esc(m[7]) + ' → 出産予定 <b>' + esc(m[8]) + '</b></div>'
     + (m[9] && m[9] !== '-' ? '<div class="note">' + esc(m[9]) + '</div>' : '')
     + '<div class="pedlink"><a href="#/mare/' + i + '">🌿 5代血統表とクロス →</a></div>'
     + '</div>';
@@ -235,7 +235,7 @@ function marePage(i){
   + '<tr><th>血統</th><td>' + esc(m[2]) + ' × ' + esc(m[3]) + '</td></tr>'
   + '<tr><th>牝系</th><td>FNo ' + esc(m[4]) + '</td></tr>'
   + '<tr><th>飼養者</th><td>' + esc(m[6]) + '（' + esc(m[5]) + '）</td></tr>'
-  + '<tr><th>種付</th><td>' + esc(m[7]) + ' ポタジェ → お産予定 <b>' + esc(m[8]) + '</b></td></tr>'
+  + '<tr><th>種付</th><td>' + esc(m[7]) + ' ポタジェ → 出産予定 <b>' + esc(m[8]) + '</b></td></tr>'
   + (m[9] && m[9] !== '-' ? '<tr><th>備考</th><td>' + esc(m[9]) + '</td></tr>' : '')
   + '</table></div>'
   + '<div class="card"><h2>🧬 ポタジェとのクロス</h2>' + crossHtml
@@ -246,21 +246,19 @@ function marePage(i){
 }
 
 function homePage(){
-  const dueList = MARES.slice().sort((a,b)=> a[8] < b[8] ? -1 : 1)
-    .map(m => '<span class="pill">' + esc(m[8].slice(5)) + ' ' + esc(m[0]) + '</span>').join('');
+  const dueList = MARES.map((m, i) => ({m, i})).sort((a, b) => a.m[8] < b.m[8] ? -1 : 1)
+    .map(x => '<a class="pill" href="#/mare/' + x.i + '">' + esc(x.m[8].slice(5)) + ' ' + esc(x.m[0]) + '</a>').join('');
   return ''
   + '<div class="card"><h2>🌱 ポタジェについて</h2>'
-  + '<p><span class="big">' + esc(P.name) + '</span>（' + esc(P.en) + '）は、ディープインパクト産駒の大阪杯馬。'
+  + '<p><span class="big">' + esc(P.name) + '</span>（' + esc(P.en) + '）は、ディープインパクト産駒の2022年大阪杯覇者。'
   + '2026年からイーストスタッド（浦河町）で種牡馬として供用が始まりました。</p>'
-  + '<p style="margin-top:8px;"><span class="gold">🏆 大阪杯（G1・2022）優勝</span></p>'
+  + '<p style="margin-top:8px;"><span class="gold">🏆 2022年 大阪杯（G1）優勝</span></p>'
   + '<p style="margin-top:8px;">戦績 ' + esc(P.record) + '／賞金 ' + esc(P.prize) + '<br>'
-  + '馬名由来はフランス語で「家庭菜園」。このサイトは、ポタジェと2027年に生まれてくる初年度産駒たちを追いかけるまとめページです。</p></div>'
+  + '馬名由来はフランス語で「家庭菜園」。</p></div>'
   + '<div class="card"><h2>🥬 初年度の種付（2026年）</h2>'
-  + '<p>種付頭数は <b>13頭</b>。お産は2027年1月〜5月の予定です。</p>'
+  + '<p>種付頭数は <b>13頭</b>。出産は2027年1月〜5月の予定です。</p>'
   + '<p style="margin-top:6px;">' + dueList + '</p>'
-  + '<p class="small" style="margin-top:6px;">詳しくは「種付牝馬 2026」ページへ。</p></div>'
-  + '<div class="card"><h2>🍅 家族</h2>'
-  + '<p>半妹の<b>ゼンジンジャー</b>（2023年生・キズナ×ジンジャーパンチ、母のラストクロップ）は米国へ輸出され、未出走のまま繁殖入り。2026年3月にマインドフレームを受胎しています。</p></div>';
+  + '<p class="small" style="margin-top:6px;">詳しくは「種付牝馬 2026」ページへ。</p></div>';
 }
 
 function profilePage(){
@@ -278,7 +276,7 @@ function profilePage(){
 function maresPage(){
   return ''
   + '<div class="card"><h2>🥬 種付牝馬 2026（13頭）</h2>'
-  + '<p class="small">ポタジェの種牡馬としての初年度。種付日の昇順です。お産予定日は目安です。</p>'
+  + '<p class="small">ポタジェの種牡馬としての初年度。種付日の昇順です。出産予定日は目安です。</p>'
   + '<div class="mare-grid" style="margin-top:12px;">' + MARES.map((m, i) => mareCard(m, i)).join('') + '</div></div>';
 }
 
@@ -307,7 +305,7 @@ function foalPage(i){
   + '<table class="kv">'
   + '<tr><th>父</th><td>ポタジェ</td></tr>'
   + '<tr><th>母</th><td>' + esc(m[0]) + '（' + esc(m[2]) + ' × ' + esc(m[3]) + '）</td></tr>'
-  + '<tr><th>お産予定日</th><td><b>' + esc(m[8]) + '</b></td></tr>'
+  + '<tr><th>出産予定日</th><td><b>' + esc(m[8]) + '</b></td></tr>'
   + '<tr><th>母の飼養者</th><td>' + esc(m[6]) + '（' + esc(m[5]) + '）</td></tr>'
   + '<tr><th>状態</th><td>誕生待ち</td></tr>'
   + '</table>'
@@ -327,7 +325,7 @@ function foalsPage(){
     .map(x => '<div class="mare">'
       + '<div class="mname"><a href="#/foal/' + x.i + '">' + esc(x.m[0]) + 'の仔</a></div>'
       + '<div class="meta">父ポタジェ × 母' + esc(x.m[0]) + '（' + esc(x.m[2]) + ' × ' + esc(x.m[3]) + '）</div>'
-      + '<div class="due">お産予定 <b>' + esc(x.m[8]) + '</b></div>'
+      + '<div class="due">出産予定 <b>' + esc(x.m[8]) + '</b></div>'
       + '<div class="pedlink"><a href="#/foal/' + x.i + '">🌿 5代血統表とクロス →</a></div>'
       + '</div>').join('');
   return ''
@@ -335,7 +333,7 @@ function foalsPage(){
   + '<p>初年度産駒は <b>2027年生まれ</b>、デビューは2029年の見込みです。生まれてくる仔には、もう1頭ずつ「誕生待ち」ページを作ってあります。</p>'
   + '<div class="mare-grid" style="margin-top:12px;">' + foalCards + '</div>'
   + '<p class="small" style="margin-top:8px;">※カプレーゼは再交配（マジェスティックウォリアー）のため、ポタジェ産駒は生まれません。</p></div>'
-  + '<div class="card"><h2>📅 2027年のお産予定</h2>'
+  + '<div class="card"><h2>📅 2027年の出産予定</h2>'
   + '<table><tr><th>出産予定日</th><th>母</th><th>母の血統</th></tr>' + dueList + '</table>'
   + '<p class="small" style="margin-top:6px;">※カプレーゼは再交配（マジェスティックウォリアー）のため、ポタジェ産駒は生まれません。</p></div>';
 }
