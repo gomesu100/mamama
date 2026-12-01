@@ -273,12 +273,58 @@ function maresPage(){
   + '<div class="mare-grid" style="margin-top:12px;">' + MARES.map((m, i) => mareCard(m, i)).join('') + '</div></div>';
 }
 
+function foalTree(mareName){
+  const sire = ((PEDIGREES || {})['ポタジェ'] || {}).tree || {};
+  const dam = ((PEDIGREES || {})[mareName] || {}).tree || {};
+  const t = {'父': 'ポタジェ', '母': mareName};
+  Object.keys(sire).forEach(k => { if(k.length <= 4) t['父' + k] = sire[k]; });
+  Object.keys(dam).forEach(k => { if(k.length <= 4) t['母' + k] = dam[k]; });
+  return t;
+}
+
+function foalPage(i){
+  const m = MARES[i];
+  if(!m) return '<div class="card"><p>ページが見つかりません。</p></div>';
+  const cross = (CROSSES || {})[m[0]] || [];
+  const crossHtml = cross.length
+    ? '<ul class="xlist">' + cross.map(c =>
+        '<li><b>' + esc(c.name) + '</b> ' + esc(c.note)
+        + ' <span class="small">（ポタジェ：' + esc(c.ppath) + '／' + esc(m[0]) + '：' + esc(c.mpath) + '）</span></li>').join('') + '</ul>'
+    : '<p class="small">クロス情報は準備中です。</p>';
+  return ''
+  + '<p style="margin-bottom:10px;"><a href="#/foals">← 産駒 一覧へ</a>　<a href="#/mare/' + i + '">母 ' + esc(m[0]) + ' のページ →</a></p>'
+  + '<div class="card"><h2>🌱 ' + esc(m[0]) + 'の仔 <span class="small">（2027年生まれ予定）</span></h2>'
+  + '<table class="kv">'
+  + '<tr><th>父</th><td>ポタジェ</td></tr>'
+  + '<tr><th>母</th><td>' + esc(m[0]) + '（' + esc(m[2]) + ' × ' + esc(m[3]) + '）</td></tr>'
+  + '<tr><th>お産予定日</th><td><b>' + esc(m[8]) + '</b></td></tr>'
+  + '<tr><th>母の飼養者</th><td>' + esc(m[6]) + '（' + esc(m[5]) + '）</td></tr>'
+  + '<tr><th>状態</th><td>誕生待ち</td></tr>'
+  + '</table>'
+  + '<p class="small" style="margin-top:6px;">生まれたら、名前・性別・毛色などをここに足していきます。</p></div>'
+  + '<div class="card"><h2>🧬 クロス</h2>' + crossHtml
+  + '<p class="small" style="margin-top:6px;">数字は血統表で共通祖先が現れる代数（ポタジェ側×牝馬側、父母を1代とする）です。</p></div>'
+  + '<div class="card"><h2>🌿 5代血統表（父ポタジェ × 母' + esc(m[0]) + '）</h2>'
+  + pedTable(foalTree(m[0]), null)
+  + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠は表の中で重複する祖先（クロス）です。</p></div>';
+}
+
 function foalsPage(){
   const dueList = MARES.slice().sort((a,b)=> a[8] < b[8] ? -1 : 1)
     .map(m => '<tr><td>' + esc(m[8]) + '</td><td>' + esc(m[0]) + '</td><td>' + esc(m[2]) + ' × ' + esc(m[3]) + '</td></tr>').join('');
+  const foalCards = MARES.map((m, i) => ({m, i})).filter(x => x.m[0] !== 'カプレーゼ')
+    .sort((a, b) => a.m[8] < b.m[8] ? -1 : 1)
+    .map(x => '<div class="mare">'
+      + '<div class="mname"><a href="#/foal/' + x.i + '">' + esc(x.m[0]) + 'の仔</a></div>'
+      + '<div class="meta">父ポタジェ × 母' + esc(x.m[0]) + '（' + esc(x.m[2]) + ' × ' + esc(x.m[3]) + '）</div>'
+      + '<div class="due">お産予定 <b>' + esc(x.m[8]) + '</b></div>'
+      + '<div class="pedlink"><a href="#/foal/' + x.i + '">🌿 5代血統表とクロス →</a></div>'
+      + '</div>').join('');
   return ''
   + '<div class="card"><h2>🌼 産駒</h2>'
-  + '<p>初年度産駒は <b>2027年生まれ</b>、デビューは2029年の見込みです。生まれてきたら、ここに1頭ずつページを作っていきます。</p></div>'
+  + '<p>初年度産駒は <b>2027年生まれ</b>、デビューは2029年の見込みです。生まれてくる仔には、もう1頭ずつ「誕生待ち」ページを作ってあります。</p>'
+  + '<div class="mare-grid" style="margin-top:12px;">' + foalCards + '</div>'
+  + '<p class="small" style="margin-top:8px;">※カプレーゼは再交配（マジェスティックウォリアー）のため、ポタジェ産駒は生まれません。</p></div>'
   + '<div class="card"><h2>📅 2027年のお産予定</h2>'
   + '<table><tr><th>出産予定日</th><th>母</th><th>母の血統</th></tr>' + dueList + '</table>'
   + '<p class="small" style="margin-top:6px;">※カプレーゼは再交配（マジェスティックウォリアー）のため、ポタジェ産駒は生まれません。</p></div>';
@@ -287,7 +333,7 @@ function foalsPage(){
 function render(){
   const hash = location.hash.replace(/^#\/?/, '');
   const app = document.getElementById('app');
-  const navKey = hash.startsWith('mare/') ? 'mares' : hash;
+  const navKey = hash.startsWith('mare/') ? 'mares' : hash.startsWith('foal/') ? 'foals' : hash;
   document.querySelectorAll('#nav a').forEach(a => {
     a.classList.toggle('on', a.dataset.r === navKey);
   });
@@ -295,6 +341,7 @@ function render(){
   else if(hash === 'mares') app.innerHTML = maresPage();
   else if(hash === 'foals') app.innerHTML = foalsPage();
   else if(hash.startsWith('mare/')) app.innerHTML = marePage(parseInt(hash.slice(5), 10));
+  else if(hash.startsWith('foal/')) app.innerHTML = foalPage(parseInt(hash.slice(5), 10));
   else app.innerHTML = homePage();
   window.scrollTo(0, 0);
 }
