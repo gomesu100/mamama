@@ -214,7 +214,7 @@ function mareCard(m, i){
     + '<div class="meta">牝系 ' + esc(m[4]) + '／' + esc(m[6]) + '（' + esc(m[5]) + '）</div>'
     + '<div class="due">種付 ' + esc(m[7]) + ' → 出産予定 <b>' + esc(m[8]) + '</b></div>'
     + (m[9] && m[9] !== '-' ? '<div class="note">' + esc(m[9]) + '</div>' : '')
-    + '<div class="pedlink"><a href="#/mare/' + i + '">🌿 5代血統表とクロス →</a></div>'
+    + '<div class="pedlink"><a href="#/mare/' + i + '">🌿 個別ページ →</a></div>'
     + '</div>';
 }
 
@@ -222,14 +222,6 @@ function marePage(i){
   const m = MARES[i];
   if(!m) return '<div class="card"><p>牝馬が見つかりません。</p></div>';
   const ped = (PEDIGREES || {})[m[0]] || {};
-  const crossObj = (CROSSES || {})[m[0]] || {};
-  const cross = crossObj.list || [];
-  const hl = new Set(crossObj.mareHl || []);
-  const crossHtml = cross.length
-    ? '<ul class="xlist">' + cross.map(c =>
-        '<li><b>' + esc(c.name) + '</b> ' + esc(c.note)
-        + ' <span class="small">（血量 ' + esc(c.blood) + '%）</span></li>').join('') + '</ul>'
-    : '<p class="small">生まれてくる仔の5代内にクロスはありません。</p>';
   const note = (MARE_NOTES || {})[m[0]] || null;
   const noteHtml = note
     ? '<div class="card"><h2>🐴 お嫁さん紹介</h2>'
@@ -251,11 +243,9 @@ function marePage(i){
   + (m[9] && m[9] !== '-' ? '<tr><th>備考</th><td>' + esc(m[9]) + '</td></tr>' : '')
   + '</table></div>'
   + noteHtml
-  + '<div class="card"><h2>🧬 ポタジェとのクロス</h2>' + crossHtml
-  + '<p class="small" style="margin-top:6px;">生まれてくる仔の5代血統表で重複する祖先です。数字は仔の血統表での代数（父母を1代、父方×母方）、血量はその祖先の血の割合です。</p></div>'
   + '<div class="card"><h2>🌿 5代血統表</h2>'
-  + pedTable(ped.tree, hl)
-  + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はポタジェとのクロスの祖先（母方での位置）です。</p></div>';
+  + pedTable(ped.tree, null)
+  + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はこの馬自身の血統の中で重複する祖先です。ポタジェとのクロスは仔のページで見られます。</p></div>';
 }
 
 function homePage(){
