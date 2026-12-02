@@ -77,6 +77,14 @@
   .pill.g3{background:#1d5c3f; color:#fff;}
   a.pill{text-decoration:none;}
   .pill .remate{color:var(--tomato); font-size:.75rem; margin-left:4px;}
+  .cal-month{display:flex; align-items:flex-start; gap:8px; margin-top:10px;}
+  .cal-label{flex:0 0 auto; background:#efe7f7; color:var(--tomato); font-weight:700;
+    border-radius:999px; padding:2px 12px; font-size:.85rem; margin-top:2px;}
+  .cal-items{line-height:2.1;}
+  .cal-item{display:inline-block; background:#fdf6ec; border:1px solid #f0dfbe; color:var(--ink);
+    border-radius:999px; padding:1px 11px; font-size:.83rem; font-weight:600; margin:2px 2px 2px 0; text-decoration:none;}
+  .cal-item b{color:var(--tomato);}
+  .cal-item.cake{background:#fdeef4; border-color:#f5c9da;}
   .mare-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
   .mare{
     border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff;
@@ -280,11 +288,12 @@ function birthCalendar(){
       const mon = x.m[8].slice(0, 7);
       (byMonth[mon] = byMonth[mon] || []).push(x);
     });
+  const monthEmoji = {'2027-02': '❄️', '2027-03': '🌸', '2027-04': '🌷', '2027-05': '🍀'};
   return Object.keys(byMonth).sort().map(mon => {
     const label = parseInt(mon.slice(5), 10) + '月';
-    const items = byMonth[mon].map(x => '<a href="#/foal/' + x.i + '">' + parseInt(x.m[8].slice(8), 10) + '日 ' + esc(x.m[0]) + 'の2027</a>').join('　');
-    const extra = mon === '2027-02' ? '4日 <a href="#/profile">ポタジェの誕生日🎂</a>　' : '';
-    return '<p style="margin-top:8px;"><b>' + label + '</b>　' + extra + items + '</p>';
+    const items = byMonth[mon].map(x => '<a class="cal-item" href="#/foal/' + x.i + '">🌱 <b>' + parseInt(x.m[8].slice(8), 10) + '日</b> ' + esc(x.m[0]) + 'の2027</a>').join('');
+    const extra = mon === '2027-02' ? '<a class="cal-item cake" href="#/profile">🎂 <b>4日</b> ポタジェの誕生日</a>' : '';
+    return '<div class="cal-month"><span class="cal-label">' + (monthEmoji[mon] || '') + ' ' + label + '</span><span class="cal-items">' + extra + items + '</span></div>';
   }).join('');
 }
 
