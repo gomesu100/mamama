@@ -362,11 +362,11 @@ function foalPage(i){
   + '<tr><th>状態</th><td>誕生待ち</td></tr>'
   + '</table>'
   + '<p class="small" style="margin-top:6px;">生まれたら、名前・性別・毛色などをここに足していきます。</p></div>'
-  + '<div class="card"><h2>🧬 クロス</h2>' + crossHtml
-  + '<p class="small" style="margin-top:6px;">この仔の5代血統表で重複する祖先です。数字は血統表での代数（父母を1代、父方×母方）、血量はその祖先の血の割合です。</p></div>'
   + '<div class="card"><h2>🌿 5代血統表（父ポタジェ × 母' + esc(m[0]) + '）</h2>'
   + pedTable(foalTree(m[0]), new Set(crossObj.foalHl || []))
-  + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はクロスする祖先です。</p></div>';
+  + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はクロスする祖先です。</p></div>'
+  + '<div class="card"><h2>🧬 クロス</h2>' + crossHtml
+  + '<p class="small" style="margin-top:6px;">この仔の5代血統表で重複する祖先です。数字は血統表での代数（父母を1代、父方×母方）、血量はその祖先の血の割合です。</p></div>';
 }
 
 function foalsPage(){
