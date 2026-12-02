@@ -73,6 +73,7 @@
   }
   .pill.tomato{background:#efe7f7; color:var(--tomato);}
   a.pill{text-decoration:none;}
+  .pill .remate{color:var(--tomato); font-size:.75rem; margin-left:4px;}
   .mare-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
   .mare{
     border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff;
@@ -250,7 +251,7 @@ function marePage(i){
 
 function homePage(){
   const dueList = MARES.map((m, i) => ({m, i})).sort((a, b) => a.m[8] < b.m[8] ? -1 : 1)
-    .map(x => '<a class="pill" href="#/mare/' + x.i + '">' + esc(x.m[8].slice(5)) + ' ' + esc(x.m[0]) + '</a>').join('');
+    .map(x => '<a class="pill" href="#/mare/' + x.i + '">' + esc(x.m[8].slice(5)) + ' ' + esc(x.m[0]) + (x.m[9] && x.m[9].indexOf('再交配') === 0 ? '<span class="remate">再交配</span>' : '') + '</a>').join('');
   return ''
   + '<div class="card"><h2>🌱 ポタジェについて</h2>'
   + '<p><span class="big">' + esc(P.name) + '</span>（' + esc(P.en) + '）は、ディープインパクト産駒の2022年大阪杯覇者。'
