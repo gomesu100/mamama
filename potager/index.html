@@ -72,6 +72,9 @@
     border-radius:999px; padding:1px 11px; font-size:.83rem; font-weight:600; margin:2px 2px 2px 0;
   }
   .pill.tomato{background:#efe7f7; color:var(--tomato);}
+  .pill.g1{background:#3d348b; color:#fff;}
+  .pill.g2{background:#93402e; color:#fff;}
+  .pill.g3{background:#1d5c3f; color:#fff;}
   a.pill{text-decoration:none;}
   .pill .remate{color:var(--tomato); font-size:.75rem; margin-left:4px;}
   .mare-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
@@ -166,7 +169,7 @@ function raceTable(){
       + '<td>' + esc(r[0]) + '</td>'
       + '<td>' + esc(r[4]) + '</td>'
       + '<td>' + esc(r[5]) + 'R</td>'
-      + '<td>' + esc(r[11]) + (r[9] && r[9] !== '-' ? ' <span class="pill">' + esc(r[9]) + '</span>' : '') + '</td>'
+      + '<td>' + esc(r[11]) + (r[9] && r[9] !== '-' ? ' <span class="pill' + (r[9] === 'G1' || r[9] === 'Jpn1' ? ' g1' : r[9] === 'G2' || r[9] === 'Jpn2' ? ' g2' : r[9] === 'G3' || r[9] === 'Jpn3' ? ' g3' : '') + '">' + esc(r[9]) + '</span>' : '') + '</td>'
       + '<td>' + esc(r[7]) + esc(r[8]) + 'm</td>'
       + '<td class="' + (fin === '1' ? 'win' : '') + '">' + (fin === '中止' ? '中止' : esc(fin) + '着') + '</td>'
       + '<td>' + esc(r[17]) + '</td>'
