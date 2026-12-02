@@ -363,7 +363,7 @@ function freset(){
   document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
   if (window._drawIndex) window._drawIndex(document.getElementById('q') ? document.getElementById('q').value : '');
 }
-let F_OPEN = true;
+let F_OPEN = false;
 function ftoggle(){
   F_OPEN = !F_OPEN;
   const b = document.getElementById('fbody'); if (b) b.style.display = F_OPEN ? '' : 'none';
