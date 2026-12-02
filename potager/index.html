@@ -282,7 +282,7 @@ function birthCalendar(){
     });
   return Object.keys(byMonth).sort().map(mon => {
     const label = parseInt(mon.slice(5), 10) + '月';
-    const items = byMonth[mon].map(x => '<a href="#/foal/' + x.i + '">' + parseInt(x.m[8].slice(8), 10) + '日 ' + esc(x.m[0]) + 'の仔</a>').join('　');
+    const items = byMonth[mon].map(x => '<a href="#/foal/' + x.i + '">' + parseInt(x.m[8].slice(8), 10) + '日 ' + esc(x.m[0]) + 'の2027</a>').join('　');
     const extra = mon === '2027-02' ? '4日 <a href="#/profile">ポタジェの誕生日🎂</a>　' : '';
     return '<p style="margin-top:8px;"><b>' + label + '</b>　' + extra + items + '</p>';
   }).join('');
@@ -344,7 +344,7 @@ function foalPage(i){
     : '<p class="small">5代内にクロスはありません。</p>';
   return ''
   + '<p style="margin-bottom:10px;"><a href="#/foals">← 産駒 一覧へ</a>　<a href="#/mare/' + i + '">母 ' + esc(m[0]) + ' のページ →</a></p>'
-  + '<div class="card"><h2>🌱 ' + esc(m[0]) + 'の仔 <span class="small">（2027年生まれ予定）</span></h2>'
+  + '<div class="card"><h2>🌱 ' + esc(m[0]) + 'の2027</h2>'
   + '<table class="kv">'
   + '<tr><th>父</th><td>ポタジェ</td></tr>'
   + '<tr><th>母</th><td>' + esc(m[0]) + '（' + esc(m[2]) + ' × ' + esc(m[3]) + '）</td></tr>'
@@ -366,7 +366,7 @@ function foalsPage(){
   const foalCards = MARES.map((m, i) => ({m, i})).filter(x => x.m[0] !== 'カプレーゼ')
     .sort((a, b) => a.m[8] < b.m[8] ? -1 : 1)
     .map(x => '<div class="mare">'
-      + '<div class="mname"><a href="#/foal/' + x.i + '">' + esc(x.m[0]) + 'の仔</a></div>'
+      + '<div class="mname"><a href="#/foal/' + x.i + '">' + esc(x.m[0]) + 'の2027</a></div>'
       + '<div class="meta">父ポタジェ × 母' + esc(x.m[0]) + '（' + esc(x.m[2]) + ' × ' + esc(x.m[3]) + '）</div>'
       + '<div class="due">出産予定 <b>' + esc(x.m[8]) + '</b></div>'
       + '<div class="pedlink"><a href="#/foal/' + x.i + '">🌿 5代血統表とクロス →</a></div>'
