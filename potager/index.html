@@ -276,7 +276,7 @@ function siblingsTable(){
 function profilePage(){
   const ped = (PEDIGREES || {})['ポタジェ'] || {};
   return ''
-  + '<div class="card"><h2>🐴 ポタジェ本馬プロフィール</h2>' + profileTable() + '</div>'
+  + '<div class="card"><h2>🐴 ポタジェプロフィール</h2>' + profileTable() + '</div>'
   + '<div class="card"><h2>🌿 5代血統表</h2>'
   + pedTable(ped.tree, null)
   + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はポタジェ自身の血統の中で重複する祖先（Northern Dancer 5×5、Promised Land 5×5）です。</p></div>'
