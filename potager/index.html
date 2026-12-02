@@ -216,7 +216,7 @@ function mareCard(m, i){
     + '<div class="mname"><a href="#/mare/' + i + '">' + esc(m[0]) + '</a> <span class="small">(' + esc(m[1]) + '年生)</span></div>'
     + '<div class="meta">' + esc(m[2]) + ' × ' + esc(m[3]) + '</div>'
     + '<div class="meta">牝系 ' + esc(m[4]) + '／' + esc(m[6]) + '（' + esc(m[5]) + '）</div>'
-    + '<div class="due">種付 ' + esc(m[7]) + ' → 出産予定 <b>' + esc(m[8]) + '</b></div>'
+    + '<div class="due">種付 ' + esc(m[7]) + ' → ' + (m[9] && m[9].indexOf('再交配') === 0 ? '不受胎' : '出産予定 <b>' + esc(m[8]) + '</b>') + '</div>'
     + (m[9] && m[9] !== '-' ? '<div class="note">' + esc(m[9]) + '</div>' : '')
     + '<div class="pedlink"><a href="#/mare/' + i + '">🌿 個別ページ →</a></div>'
     + '</div>';
@@ -243,7 +243,7 @@ function marePage(i){
   + '<tr><th>血統</th><td>' + esc(m[2]) + ' × ' + esc(m[3]) + '</td></tr>'
   + '<tr><th>牝系</th><td>FNo ' + esc(m[4]) + '</td></tr>'
   + '<tr><th>飼養者</th><td>' + esc(m[6]) + '（' + esc(m[5]) + '）</td></tr>'
-  + '<tr><th>種付</th><td>' + esc(m[7]) + ' ポタジェ → 出産予定 <b>' + esc(m[8]) + '</b></td></tr>'
+  + '<tr><th>種付</th><td>' + esc(m[7]) + ' ポタジェ → ' + (m[9] && m[9].indexOf('再交配') === 0 ? '不受胎' : '出産予定 <b>' + esc(m[8]) + '</b>') + '</td></tr>'
   + (m[9] && m[9] !== '-' ? '<tr><th>備考</th><td>' + esc(m[9]) + '</td></tr>' : '')
   + '</table></div>'
   + noteHtml
