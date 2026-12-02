@@ -283,7 +283,8 @@ function birthCalendar(){
   return Object.keys(byMonth).sort().map(mon => {
     const label = parseInt(mon.slice(5), 10) + '月';
     const items = byMonth[mon].map(x => '<a href="#/foal/' + x.i + '">' + parseInt(x.m[8].slice(8), 10) + '日 ' + esc(x.m[0]) + 'の仔</a>').join('　');
-    return '<p style="margin-top:8px;"><b>' + label + '</b>　' + items + '</p>';
+    const extra = mon === '2027-02' ? '4日 <a href="#/profile">ポタジェの誕生日🎂</a>　' : '';
+    return '<p style="margin-top:8px;"><b>' + label + '</b>　' + extra + items + '</p>';
   }).join('');
 }
 
