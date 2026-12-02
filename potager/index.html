@@ -288,11 +288,11 @@ function birthCalendar(){
       const mon = x.m[8].slice(0, 7);
       (byMonth[mon] = byMonth[mon] || []).push(x);
     });
-  const monthEmoji = {'2027-02': '❄️', '2027-03': '🌸', '2027-04': '🌷', '2027-05': '🍀'};
+  const monthEmoji = {'2027/02': '❄️', '2027/03': '🌸', '2027/04': '🌷', '2027/05': '🍀'};
   return Object.keys(byMonth).sort().map(mon => {
     const label = parseInt(mon.slice(5), 10) + '月';
     const items = byMonth[mon].map(x => '<a class="cal-item" href="#/foal/' + x.i + '">🌱 <b>' + parseInt(x.m[8].slice(8), 10) + '日</b> ' + esc(x.m[0]) + 'の2027</a>').join('');
-    const extra = mon === '2027-02' ? '<a class="cal-item cake" href="#/profile">🎂 <b>4日</b> ポタジェの誕生日</a>' : '';
+    const extra = mon === '2027/02' ? '<a class="cal-item cake" href="#/profile">🎂 <b>4日</b> ポタジェの誕生日</a>' : '';
     return '<div class="cal-month"><span class="cal-label">' + (monthEmoji[mon] || '') + ' ' + label + '</span><span class="cal-items">' + extra + items + '</span></div>';
   }).join('');
 }
