@@ -110,7 +110,7 @@
 </header>
 <nav id="nav">
   <a href="#/" data-r="">トップ</a>
-  <a href="#/profile" data-r="profile">ポタジェ本馬</a>
+  <a href="#/profile" data-r="profile">ポタジェ</a>
   <a href="#/mares" data-r="mares">種付牝馬 2026</a>
   <a href="#/foals" data-r="foals">産駒</a>
 </nav>
@@ -167,7 +167,7 @@ function raceTable(){
       + '<td>' + esc(r[5]) + 'R</td>'
       + '<td>' + esc(r[11]) + (r[9] && r[9] !== '-' ? ' <span class="pill">' + esc(r[9]) + '</span>' : '') + '</td>'
       + '<td>' + esc(r[7]) + esc(r[8]) + 'm</td>'
-      + '<td class="' + (fin === '1' ? 'win' : '') + '">' + esc(fin) + '着</td>'
+      + '<td class="' + (fin === '1' ? 'win' : '') + '">' + (fin === '中止' ? '中止' : esc(fin) + '着') + '</td>'
       + '<td>' + esc(r[17]) + '</td>'
       + '<td>' + esc(r[18]) + '</td>'
       + '<td>' + esc(r[21]) + (r[22] && r[22] !== '-' ? '(' + esc(r[22]) + ')' : '') + '</td>'
@@ -282,7 +282,11 @@ function profilePage(){
   + '<p class="small" style="margin-top:6px;">青＝牡、ピンク＝牝。オレンジ枠はポタジェ自身の血統の中で重複する祖先（Northern Dancer 5×5、Promised Land 5×5）です。</p></div>'
   + '<div class="card"><h2>🏇 戦績（' + esc(P.record) + '）</h2>' + raceTable() + '</div>'
   + '<div class="card"><h2>🍅 母ジンジャーパンチ</h2>'
-  + '<p>母ジンジャーパンチ（2003年生・父Awesome Again）は米国の名牝。BCディスタフなどG1を6勝し、2007年のエクリプス賞最優秀古牝馬に選ばれました。2009年にノーザンファームの吉田勝己氏が購入し、Bernardiniの仔を受胎した状態で来日。以後はノーザンファームで繁殖生活を送り、ルージュバックとポタジェの2頭の重賞勝ち馬を送り出しました。2023年に繁殖を引退し、今はノーザンファームでリードホース（誘導馬）をしています。</p></div>'
+  + '<p>母ジンジャーパンチ（2003年生・父Awesome Again）は米国の名牝。<br>'
+  + 'BCディスタフなどG1を6勝し、2007年のエクリプス賞最優秀古牝馬に選ばれました。</p>'
+  + '<p style="margin-top:8px;">2009年にノーザンファームの吉田勝己氏が購入し、Bernardiniの仔を受胎した状態で来日。<br>'
+  + '以後はノーザンファームで繁殖生活を送り、ルージュバックとポタジェの2頭の重賞勝ち馬を送り出しました。</p>'
+  + '<p style="margin-top:8px;">2023年に繁殖を引退し、今はノーザンファームでリードホース（誘導馬）をしています。</p></div>'
   + '<div class="card"><h2>🌱 兄弟姉妹</h2>'
   + '<p class="small">母ジンジャーパンチの産駒たち（ポタジェを除く10頭）。</p>'
   + siblingsTable() + '</div>';
