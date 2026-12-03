@@ -1082,11 +1082,20 @@ function ownerYearStats(){
     if(r.own === 0) return;
     if(['取','除'].includes(r.fin)) return;
     const y = r.date.slice(0,4);
-    const c = ys[y] ||= {s:0, w1:0, w2:0, w3:0, prize:0};
+    const c = ys[y] ||= {s:0, w1:0, g:0, prize:0, hs:{}};
     c.s++;
-    if(r.fin === '1') c.w1++; else if(r.fin === '2') c.w2++; else if(r.fin === '3') c.w3++;
-    c.prize += parseFloat(String(r.prize).replace(/[^0-9.]/g,'')) || 0;
+    const pz = parseFloat(String(r.prize).replace(/[^0-9.]/g,'')) || 0;
+    c.prize += pz;
+    const e = c.hs[h.id] ||= {h, w:0, p:0};
+    if(r.fin === '1'){ c.w1++; e.w++; if(GRADES_GR.includes(r.grade)) c.g++; }
+    e.p += pz;
   }));
+  Object.values(ys).forEach(c=>{
+    let best = null;
+    Object.values(c.hs).forEach(e=>{ if(e.w > 0 && (!best || e.w > best.w || (e.w === best.w && e.p > best.p))) best = e; });
+    c.star = best;
+    delete c.hs;
+  });
   return ys;
 }
 function chroniclePage(){
@@ -1104,15 +1113,15 @@ function chroniclePage(){
   const ys = Object.keys(years).sort().reverse();
   const oys = ownerYearStats();
   const oYears = Object.keys(oys).sort().reverse();
-  const tot = {s:0, w1:0, w2:0, w3:0, prize:0};
-  oYears.forEach(y=>{ const c = oys[y]; tot.s += c.s; tot.w1 += c.w1; tot.w2 += c.w2; tot.w3 += c.w3; tot.prize += c.prize; });
+  const tot = {s:0, w1:0, g:0, prize:0, d:0, r:0};
+  oYears.forEach(y=>{ const c = oys[y]; const yc = yearSummary(y); tot.s += c.s; tot.w1 += c.w1; tot.g += c.g; tot.prize += c.prize; tot.d += yc.d; tot.r += yc.r; });
   const pct = (n, d) => d ? (100*n/d).toFixed(1) + '%' : '-';
-  const orow = (y, c) => `<td><a href="#/year/${y}">${y}年</a></td><td>${c.s}</td><td>${c.w1}</td><td>${c.w2}</td><td>${c.w3}</td><td>${c.s - c.w1 - c.w2 - c.w3}</td><td>${pct(c.w1, c.s)}</td><td>${pct(c.w1 + c.w2, c.s)}</td><td>${pct(c.w1 + c.w2 + c.w3, c.s)}</td><td>${fmtPrize(c.prize)}</td>`;
+  const orow = (y, c) => { const yc = yearSummary(y); return `<td><a href="#/year/${y}">${y}年</a></td><td>${c.s}</td><td>${c.w1}</td><td>${pct(c.w1, c.s)}</td><td>${c.g ? `<span style="color:#a87400;font-weight:800">${c.g}勝</span>` : '0勝'}</td><td>${fmtPrize(c.prize)}</td><td>${c.star ? linkHorse(c.star.h) : '―'}</td><td>${yc.d}頭</td><td>${yc.r}頭</td>`; };
   const otable = `<h2>年度別成績</h2>
   <p class="small">寺田千代乃氏の所有馬として出走したレースで集計しています。年度を押すと、その年の年表へ進みます。</p>
-  <div class="racewrap"><table class="races"><tr><th>年度</th><th>出走</th><th>1着</th><th>2着</th><th>3着</th><th>着外</th><th>勝率</th><th>連対率</th><th>複勝率</th><th>獲得賞金</th></tr>
+  <div class="racewrap"><table class="races"><tr><th>年度</th><th>出走</th><th>勝利</th><th>勝率</th><th>重賞勝ち</th><th>獲得賞金</th><th>その年の主役</th><th>デビュー</th><th>登録抹消</th></tr>
   ${oYears.map(y=>`<tr>${orow(y, oys[y])}</tr>`).join('')}
-  <tr class="totrow"><td>合計</td><td>${tot.s}</td><td>${tot.w1}</td><td>${tot.w2}</td><td>${tot.w3}</td><td>${tot.s - tot.w1 - tot.w2 - tot.w3}</td><td>${pct(tot.w1, tot.s)}</td><td>${pct(tot.w1 + tot.w2, tot.s)}</td><td>${pct(tot.w1 + tot.w2 + tot.w3, tot.s)}</td><td>${fmtPrize(tot.prize)}</td></tr>
+  <tr class="totrow"><td>合計</td><td>${tot.s}</td><td>${tot.w1}</td><td>${pct(tot.w1, tot.s)}</td><td>${tot.g}勝</td><td>${fmtPrize(tot.prize)}</td><td>―</td><td>${tot.d}頭</td><td>${tot.r}頭</td></tr>
   </table></div>`;
   app.innerHTML = `<h1>年表（年別）</h1>` + otable + ys.map(y=>{ const c = years[y]; const pe = PEOPLE_EVENTS.filter(p=>p.y===y); return `<h2><a href="#/year/${y}">${y}年</a></h2>${yearStatRow(c)}${pe.length?`<p class="small">⭐ この年の人の出来事：${pe.map(p=>p.html).join('／')}</p>`:''}`; }).join('');
 }
