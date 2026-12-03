@@ -766,8 +766,11 @@ function stablesOf(h){
 }
 function trainersPage(){
   const groups = {}; HORSES.forEach(h=>{ stablesOf(h).forEach(t=>{ (groups[t] ||= []).push(h); }); });
-  app.innerHTML = `<h1>調教師</h1><p class="small">転厩した馬は、所属したすべての調教師のところに載せています（頭数はのべ）。成績は所属馬の通算の合計です。</p><ul class="hlist">` + Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).map(([t,hs])=>{ const s = famStats(hs);
-    return `<li><a href="#/trainer/${encodeURIComponent(t)}">${esc(t)}</a> <span class="small">${hs.length}頭・${s.st}戦${s.wn}勝・勝率${s.rate}%・重賞勝ち${s.gr}頭</span></li>`; }).join('') + `</ul>`;
+  const rows = Object.entries(groups).map(([t,hs])=>({t, hs, s: famStats(hs)})).sort((a,b)=> b.hs.length-a.hs.length || b.s.wn-a.s.wn);
+  app.innerHTML = `<h1>調教師</h1><p class="small">転厩した馬は、所属したすべての調教師のところに載せています（頭数はのべ）。成績は所属馬の通算の合計です。</p>
+  <div class="racewrap"><table class="races"><tr><th>調教師</th><th>所属馬</th><th>通算出走</th><th>勝利</th><th>勝率</th><th>重賞勝ち馬</th></tr>
+  ${rows.map(({t, hs, s})=>`<tr><td><a href="#/trainer/${encodeURIComponent(t)}">${esc(t)}</a></td><td>${hs.length}頭</td><td>${s.st}戦</td><td>${s.wn}勝</td><td>${s.rate}%</td><td>${s.gr}頭</td></tr>`).join('')}
+  </table></div>`;
 }
 
 function jockeyMap(){
@@ -997,18 +1000,17 @@ function trainerPage(name){
   const byBirth = hs.slice().filter(h=>h.birth).sort((a,b)=> String(a.birth).localeCompare(String(b.birth)));
   const oldestH = byBirth[0], newestH = byBirth[byBirth.length-1];
   const topWinH = rows[0];
-  const trec = [];
-  if(topWinH && topWinH.wins) trec.push(['所属馬の最多勝', topWinH, `${topWinH.wins}勝`]);
-  if(oldestH) trec.push(['所属馬で最も生年が古い馬', oldestH, `${esc(oldestH.birth_year)}年生`]);
-  if(newestH && newestH!==oldestH) trec.push(['所属馬で最も生年が新しい馬', newestH, `${esc(newestH.birth_year)}年生`]);
-  const gradedWins = gradedHorses.flatMap(h=>(h.graded||[]).map(g=>({h, g}))).sort((a,b)=> String(a.g.date).localeCompare(String(b.g.date)));
+  const thl = [];
+  if(topWinH && topWinH.wins) thl.push(`<li>所属馬の最多勝：${linkHorse(topWinH)}（${topWinH.wins}勝）</li>`);
+  if(oldestH) thl.push(`<li>所属馬で最も生年が古い馬：${linkHorse(oldestH)}（${esc(oldestH.birth_year)}年生）</li>`);
+  if(newestH && newestH!==oldestH) thl.push(`<li>所属馬で最も生年が新しい馬：${linkHorse(newestH)}（${esc(newestH.birth_year)}年生）</li>`);
   app.innerHTML = `<div class="silkband"><div class="t">★ ${esc(name)} ★</div><div class="s">寺田千代乃氏所有馬の所属記録（転厩した馬はのべ）</div></div>
   ${statRow([[hs.length+'頭','所属馬'],[s.st+'戦','通算出走'],[s.wn+'勝','勝利'],[s.rate+'%','勝率'],[s.gr+'頭','重賞勝ち馬',1]])}
-  ${trec.length?`<h2>厩舎の記録</h2><div class="racewrap"><table class="races"><tr><th>記録</th><th>馬名</th><th>詳細</th></tr>${trec.map(([label, h, detail])=>`<tr><td>${label}</td><td>${linkHorse(h)}</td><td>${detail}</td></tr>`).join('')}</table></div>`:''}
-  ${gradedHorses.length?`<div class="gbox"><div class="t">🏆 重賞勝ち馬（${gradedHorses.length}頭）</div><div class="racewrap"><table class="races"><tr><th>日付</th><th>馬名</th><th>競馬場</th><th>レース名</th></tr>${gradedWins.map(({h, g})=>`<tr class="goldrow"><td>${esc(g.date)}</td><td>${linkHorse(h)}</td><td>${esc(g.place)}</td><td>${g.full?`<a href="#/race/${encodeURIComponent(g.rid)}"><b>${esc(g.race)}</b></a>`:`<b>${esc(g.race)}</b>`}${gpillHtml(g.grade)}</td></tr>`).join('')}</table></div></div>`:''}
+  ${thl.length?`<h2>厩舎の記録</h2><ul class="hlist">${thl.join('')}</ul>`:''}
+  ${gradedHorses.length?`<div class="gbox"><div class="t">🏆 重賞勝ち馬（${gradedHorses.length}頭）</div><ul>${gradedHorses.slice().sort((a,b)=>(b.graded||[]).length-(a.graded||[]).length || (b.wins||0)-(a.wins||0)).map(h=>`<li>${linkHorse(h)}：${(h.graded||[]).map(g=>`${esc(g.date)} ${esc(g.place)} ${g.full?`<a href="#/race/${encodeURIComponent(g.rid)}"><b>${esc(g.race)}</b></a>`:`<b>${esc(g.race)}</b>`}${gpillHtml(g.grade)}`).join('、')}</li>`).join('')}</ul></div>`:''}
   <h2>所属馬</h2>
-  <div class="racewrap"><table class="races"><tr><th>馬名</th><th>生年</th><th>性別</th><th>通算成績</th><th>獲得賞金</th><th>重賞勝ち</th><th>現況</th></tr>
-  ${rows.map(h=>{ const gr = (h.graded||[]).length>0; return `<tr${gr?' class="goldrow"':''}><td>${faceImg(h)}${linkHorse(h)}</td><td>${esc(h.birth_year)}</td><td>${esc(h.sex)}</td><td>${h.starts}戦${h.wins}勝</td><td>${esc(dash(h.prize))}</td><td>${gr?(h.graded||[]).map(g=>`${gpillHtml(g.grade)}${esc(g.race)}`).join('、'):'-'}</td><td>${esc(statusOf(h))}</td></tr>`; }).join('')}
+  <div class="racewrap"><table class="races"><tr><th>馬名</th><th>生年</th><th>性別</th><th>通算成績</th><th>獲得賞金</th><th>勝ち鞍</th><th>現況</th></tr>
+  ${rows.map(h=>{ const gr = (h.graded||[]).length>0; const rw = repWin((h.races||[]).filter(r=>r.fin==='1')); return `<tr${gr?' class="goldrow"':''}><td>${faceImg(h)}${linkHorse(h)}</td><td>${esc(h.birth_year)}</td><td>${esc(h.sex)}</td><td>${h.starts}戦${h.wins}勝</td><td>${esc(dash(h.prize))}</td><td>${rw?`${esc(rw.date)} ${esc(rw.race)}${GRADED_SET.includes(rw.grade)?gpillHtml(rw.grade):''}`:'-'}</td><td>${esc(statusOf(h))}</td></tr>`; }).join('')}
   </table></div>
   <p class="small">成績は各馬の通算で、他の厩舎にいた時期のものも含みます。</p>`;
 }
