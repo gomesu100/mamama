@@ -62,6 +62,9 @@ table.races th{background:var(--head);border-top:none;color:#8a4a5e}
 table.races tr:nth-child(even) td{background:#fff8fa}
 .gnum{display:inline-block;min-width:1.7em;text-align:center;padding:0 .25em;border-radius:5px;font-weight:700;border:1px solid rgba(0,0,0,.16);line-height:1.5}
 .racewrap{overflow-x:auto}
+.vsgrid{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.vsgrid .fsel{flex:1;min-width:200px;padding:7px 10px;font-size:14px}
+.vstable th:first-child{white-space:nowrap;color:#7c4457}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
 .card{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;box-shadow:var(--shadow);text-align:center}
 .card::before{content:"★";position:absolute;top:5px;right:9px;font-size:11px;color:var(--peach);opacity:.75;transform:rotate(15deg)}
@@ -157,6 +160,7 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .frow .fl{font-size:12px;font-weight:800;color:#b05777;min-width:36px}
 .fchip{border:1.5px solid #f0b9c9;background:#fff;color:#7c4457;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .fchip.on{background:var(--peach);border-color:var(--peach);color:#fff}
+.fsel{border:1.5px solid #f0b9c9;background:#fff;color:#7c4457;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;font-family:inherit;max-width:100%}
 .foldh{cursor:pointer;display:block;width:fit-content}
 .foldh:hover{background:linear-gradient(transparent 62%,#f9cbdc 62%)}
 .subh{font-weight:800;color:#7c4457;margin:12px 0 4px;font-size:15px}
@@ -225,7 +229,7 @@ ul.xlist li{padding:4px 2px;border-bottom:1px dashed #f3d9e2}
 <header class="site">
   <div class="title"><a href="#/">千代乃氏所有馬Wiki</a></div>
   <nav class="main">
-    <a href="#/">トップ</a><span class="hasdrop"><button class="dropbtn" type="button">馬 ▾</button><span class="drop"><a href="#/index">全馬一覧</a><a href="#/active">現役馬</a><a href="#/graded">重賞勝ち馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">データ ▾</button><span class="drop"><a href="#/jockeys">騎手</a><a href="#/trainers">調教師</a><a href="#/rivals">対戦馬</a><a href="#/together">同時出走</a><a href="#/families">牝系（FNo）</a><a href="#/sires">種牡馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">読み物 ▾</button><span class="drop"><a href="#/feed">近況</a><a href="#/calendar">カレンダー</a><a href="#/chronicle">クロニクル</a><a href="#/owner">千代乃氏について</a></span></span>
+    <a href="#/">トップ</a><a href="#/search">🔍 検索</a><span class="hasdrop"><button class="dropbtn" type="button">馬 ▾</button><span class="drop"><a href="#/index">全馬一覧</a><a href="#/active">現役馬</a><a href="#/graded">重賞勝ち馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">データ ▾</button><span class="drop"><a href="#/jockeys">騎手</a><a href="#/trainers">調教師</a><a href="#/rivals">対戦馬</a><a href="#/together">同時出走</a><a href="#/families">牝系（FNo）</a><a href="#/sires">種牡馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">読み物 ▾</button><span class="drop"><a href="#/feed">近況</a><a href="#/calendar">カレンダー</a><a href="#/chronicle">クロニクル</a><a href="#/owner">千代乃氏について</a></span></span>
   </nav>
 </header>
 <main id="app"></main>
@@ -265,6 +269,7 @@ function home(){
   const dy = new Date().getFullYear()-1994;
   app.innerHTML = `<h1>寺田千代乃氏 所有馬まとめ</h1>
   <p>馬主・寺田千代乃氏の所有馬（現役・引退不問）をまとめた自分用Wiki。全${total}頭のプロフィール・経歴・馬名由来・戦績を収録。データ出典：netkeiba、JRA公式（2026年11月10日時点）。</p>
+  <input class="search" id="homeq" placeholder="🔍 横断検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
   <div class="cards">
     <div class="card"><div class="n">${total}</div><div class="l">収録頭数</div></div>
     <div class="card"><div class="n">${starts}</div><div class="l">総出走数（収録分）</div></div>
@@ -346,16 +351,21 @@ function feedPage(){
   <ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul>`;
 }
 
-let IDX_F = {dec:'', sex:'', coat:'', crown:'', feat:''};
+let IDX_F = {dec:'', sex:'', coat:'', crown:'', feat:'', place:'', year:'', stable:''};
 function crownOf(name){ return name.startsWith('マテンロウ') ? 'マテンロウ' : name.startsWith('ディア') ? 'ディア' : 'その他'; }
 function fchip(g, v){
   IDX_F[g] = (IDX_F[g]===v) ? '' : v;
   document.querySelectorAll(`[data-fg="${g}"]`).forEach(b=>b.classList.toggle('on', IDX_F[g]!=='' && b.dataset.fv===IDX_F[g]));
   if (window._drawIndex) window._drawIndex(document.getElementById('q') ? document.getElementById('q').value : '');
 }
+function fselect(g, v){
+  IDX_F[g] = v;
+  if (window._drawIndex) window._drawIndex(document.getElementById('q') ? document.getElementById('q').value : '');
+}
 function freset(){
-  IDX_F = {dec:'', sex:'', coat:'', crown:'', feat:''};
+  IDX_F = {dec:'', sex:'', coat:'', crown:'', feat:'', place:'', year:'', stable:''};
   document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
+  ['fyear','fstable'].forEach(id=>{ const el = document.getElementById(id); if(el) el.value=''; });
   if (window._drawIndex) window._drawIndex(document.getElementById('q') ? document.getElementById('q').value : '');
 }
 let F_OPEN = false;
@@ -426,9 +436,57 @@ function searchHit(keys, q){
   const qr = queryRomaji(q);
   return !!qr && keys.roma.includes(qr);
 }
+const _sxCache = {};
+function horseKeysX(h){
+  if(_sxCache[h.id]) return _sxCache[h.id];
+  const base = h.name + h.sire + h.dam + h.stable + (h.breeder||'') + (h.origin && h.origin!=='-' ? h.origin : '') + (h.races||[]).map(r=>r.race).join('');
+  const en = (EXTRA.en||{})[h.id] || '';
+  return _sxCache[h.id] = { kana: kanaKey(base), roma: foldRomaji(kana2romaji(base)) + '|' + foldRomaji(en) };
+}
+function strHit(s, q){
+  if(!q) return true;
+  s = String(s||'');
+  return searchHit({ kana: kanaKey(s), roma: foldRomaji(kana2romaji(s)) + '|' + foldRomaji(s) }, q);
+}
+function goSearch(inp){
+  const v = (inp.value||'').trim();
+  location.hash = v ? '#/search/' + encodeURIComponent(v) : '#/search';
+}
+function searchPage(q0){
+  app.innerHTML = `<h1>横断検索</h1>
+  <p class="small">馬名・騎手・調教師・生産者・レース名・馬名由来をまとめて探せます（ひらがな・ローマ字でも引けます）。</p>
+  <input class="search" id="sq" placeholder="キーワードを入力" value="${esc(q0||'')}">
+  <div id="sres"></div>`;
+  const draw = (q)=>{
+    q = (q||'').trim();
+    const box = document.getElementById('sres');
+    if(!q){ box.innerHTML = '<p class="small">キーワードを入れると、種類別に結果が出ます。</p>'; return; }
+    const parts = [];
+    const hs = HORSES.filter(h=>searchHit(horseKeysX(h), q));
+    if(hs.length) parts.push(`<h2>馬（${hs.length}頭）</h2><ul class="hlist">${hs.slice(0,80).map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>${hs.length>80?'<p class="small">※80頭まで表示しています。キーワードを絞ってください。</p>':''}`);
+    const js = Object.keys(jockeyMap()).filter(n=>strHit(n, q)).sort();
+    if(js.length) parts.push(`<h2>騎手（${js.length}人）</h2><ul class="hlist">${js.map(n=>`<li><a href="#/jockey/${encodeURIComponent(n)}">${esc(n)}</a> <span class="small">騎乗${jockeyMap()[n].length}回・${jockeyMap()[n].filter(x=>x.r.fin==='1').length}勝</span></li>`).join('')}</ul>`);
+    const tset = new Set(); HORSES.forEach(h=>stablesOf(h).forEach(t=>{ if(strHit(t, q)) tset.add(t); }));
+    if(tset.size) parts.push(`<h2>調教師（${tset.size}人）</h2><ul class="hlist">${[...tset].sort().map(t=>`<li><a href="#/trainer/${encodeURIComponent(t)}">${esc(t)}</a> <span class="small">所属${HORSES.filter(h=>stablesOf(h).includes(t)).length}頭</span></li>`).join('')}</ul>`);
+    const bset = new Set(); HORSES.forEach(h=>{ if(h.breeder && h.breeder!=='-' && strHit(h.breeder, q)) bset.add(h.breeder); });
+    if(bset.size) parts.push(`<h2>生産者（${bset.size}件）</h2><ul class="hlist">${[...bset].sort().map(b=>`<li><a href="#/breeder/${encodeURIComponent(b)}">${esc(b)}</a> <span class="small">生産${HORSES.filter(h=>h.breeder===b).length}頭</span></li>`).join('')}</ul>`);
+    const metas = Object.entries(EXTRA.meta||{}).filter(([rid,m])=>strHit(m.race, q)).map(([rid,m])=>({rid, m})).sort((a,b)=> a.m.date<b.m.date?1:-1);
+    if(metas.length) parts.push(`<h2>レース（${metas.length}件）</h2><ul class="hlist">${metas.slice(0,80).map(({rid,m})=>`<li><a href="#/race/${encodeURIComponent(rid)}">${esc(m.race)}</a> <span class="small">${esc(m.date)} ${esc(m.place)}${esc(m.rnd)}R（${esc(dash(m.grade))}）</span></li>`).join('')}</ul>${metas.length>80?'<p class="small">※新しい順に80件まで表示しています。</p>':''}`);
+    box.innerHTML = parts.length ? parts.join('') : '<p>見つかりませんでした。別のキーワードで試してみてください。</p>';
+  };
+  draw(q0||'');
+  const inp = document.getElementById('sq');
+  inp.addEventListener('input', e=>draw(e.target.value));
+  inp.focus();
+}
 
 function indexPage(filterYear){
   const chip = (g,v,l)=>`<button class="fchip${IDX_F[g]===v?' on':''}" data-fg="${g}" data-fv="${v}" onclick="fchip('${g}','${v}')">${l}</button>`;
+  const PLACE_ORDER = ['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉'];
+  const winPlaces = [...new Set(HORSES.flatMap(h=>(h.races||[]).filter(r=>r.fin==='1').map(r=>r.place)))].sort((a,b)=>{ const ia=PLACE_ORDER.indexOf(a), ib=PLACE_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b,'ja'); });
+  const yearOpts = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort().reverse();
+  const stableCounts = {}; HORSES.forEach(h=>stablesOf(h).forEach(t=>{ stableCounts[t]=(stableCounts[t]||0)+1; }));
+  const stableOpts = Object.keys(stableCounts).sort((a,b)=> stableCounts[b]-stableCounts[a] || a.localeCompare(b,'ja'));
   app.innerHTML = `<h1>全馬一覧</h1>
   <input class="search" id="q" placeholder="馬名・父・母・調教師・レース名・ローマ字で検索">
   <div class="fpanel">
@@ -439,11 +497,14 @@ function indexPage(filterYear){
     <div class="frow"><span class="fl">毛色</span>${['鹿毛','黒鹿毛','栗毛','青鹿毛','芦毛','青毛'].map(c=>chip('coat',c,c)).join('')}</div>
     <div class="frow"><span class="fl">冠名</span>${chip('crown','マテンロウ','マテンロウ')}${chip('crown','ディア','ディア')}${chip('crown','その他','その他')}</div>
     <div class="frow"><span class="fl">クラス</span>${chip('feat','graded','★重賞勝ち')}${chip('feat','オープン','オープン')}${chip('feat','3勝クラス','3勝クラス')}${chip('feat','2勝クラス','2勝クラス')}${chip('feat','1勝クラス','1勝クラス')}${chip('feat','未勝利','未勝利')}${chip('feat','未出走','未出走')}${chip('feat','地方（園田）','地方')}</div>
+    <div class="frow"><span class="fl">勝った競馬場</span>${winPlaces.map(p=>chip('place',p,p)).join('')}</div>
+    <div class="frow"><span class="fl">世代</span><select id="fyear" class="fsel" onchange="fselect('year', this.value)"><option value="">すべての世代</option>${yearOpts.map(y=>`<option value="${y}"${IDX_F.year===y?' selected':''}>${y}年生</option>`).join('')}</select></div>
+    <div class="frow"><span class="fl">厩舎</span><select id="fstable" class="fsel" onchange="fselect('stable', this.value)"><option value="">すべての厩舎</option>${stableOpts.map(t=>`<option value="${esc(t)}"${IDX_F.stable===t?' selected':''}>${esc(t)}（${stableCounts[t]}頭）</option>`).join('')}</select></div>
     </div>
   </div>
   <div id="list"></div>`;
   const draw = (q)=>{
-    const okF = h => (!IDX_F.dec || (h.birth_year||'').startsWith(IDX_F.dec)) && (!IDX_F.sex || h.sex===IDX_F.sex) && (!IDX_F.coat || h.color===IDX_F.coat) && (!IDX_F.crown || crownOf(h.name)===IDX_F.crown) && (!IDX_F.feat || (IDX_F.feat==='graded' ? h.graded_wins.length>0 : h.class_label===IDX_F.feat));
+    const okF = h => (!IDX_F.dec || (h.birth_year||'').startsWith(IDX_F.dec)) && (!IDX_F.sex || h.sex===IDX_F.sex) && (!IDX_F.coat || h.color===IDX_F.coat) && (!IDX_F.crown || crownOf(h.name)===IDX_F.crown) && (!IDX_F.feat || (IDX_F.feat==='graded' ? h.graded_wins.length>0 : h.class_label===IDX_F.feat)) && (!IDX_F.place || (h.races||[]).some(r=>r.fin==='1' && r.place===IDX_F.place)) && (!IDX_F.year || h.birth_year===IDX_F.year) && (!IDX_F.stable || stablesOf(h).includes(IDX_F.stable));
     const list = HORSES.filter(h=>okF(h) && searchHit(horseKeys(h), q));
     const fc = document.getElementById('fcount'); if (fc) fc.textContent = `${list.length}頭該当`;
     const groups = {};
@@ -492,6 +553,7 @@ function horsePage(id){
   const nameSub = enName ? `<div class="namesub"><span class="enname">${esc(enName)}</span></div>` : '';
   app.innerHTML = `<h1>${faceImg(h,'faceL')}${esc(h.name)}</h1>
   ${nameSub}
+  <p class="small"><a href="#/vs/${h.id}_">⚖️ 別の馬と比べる</a></p>
   <table class="infobox">
     <tr><th>性別</th><td>${esc(dash(h.sex))}</td></tr>
     <tr><th>生年月日</th><td>${esc(dash(h.birth))}</td></tr>
@@ -668,8 +730,19 @@ function jockeyPage(name){
   const byHorse = {};
   arr.forEach(x=>{ (byHorse[x.h.id] ||= {h: x.h, list: []}).list.push(x.r); });
   const hs = Object.values(byHorse).sort((a,b)=> b.list.length-a.list.length || (b.list.filter(r=>r.fin==='1').length - a.list.filter(r=>r.fin==='1').length));
+  const chrono = arr.slice().sort((a,b)=> a.r.date<b.r.date?-1:1);
+  const firstRide = chrono[0];
+  const firstWin = chrono.find(x=>x.r.fin==='1');
+  const gradedCombos = [];
+  HORSES.forEach(h=>(h.graded||[]).forEach(g=>{ if(g.jockey===name) gradedCombos.push({h, g}); }));
+  gradedCombos.sort((a,b)=> a.g.date<b.g.date?-1:1);
+  const hl = [];
+  if(firstRide) hl.push(`<li>初騎乗：${esc(firstRide.r.date)} ${linkHorse(firstRide.h)}（${esc(firstRide.r.place)}・${esc(firstRide.r.race)} ${esc(firstRide.r.fin)}着）</li>`);
+  if(firstWin) hl.push(`<li>初勝利：${esc(firstWin.r.date)} ${linkHorse(firstWin.h)}（${esc(firstWin.r.place)}・${esc(firstWin.r.race)}）</li>`);
+  if(gradedCombos.length) hl.push(`<li>重賞勝ちコンビ：${gradedCombos.map(({h,g})=>`${esc(g.date)} ${linkHorse(h)}（${esc(g.place)}・${esc(g.race)}${gpillHtml(g.grade)}）`).join('、')}</li>`);
   app.innerHTML = `<h1>${esc(name)}</h1>
   <p>寺田千代乃氏所有馬に通算 <b>${arr.length}回</b> 騎乗・<b>${wins}勝</b>（勝率 ${(100*wins/arr.length).toFixed(1)}%）／ 騎乗馬 <b>${hs.length}頭</b></p>
+  ${hl.length?`<h2>コンビの記録</h2><ul class="hlist">${hl.join('')}</ul>`:''}
   <div class="racewrap"><table class="races"><tr><th>馬名</th><th>騎乗回数</th><th>その馬の総出走</th><th>馬生の何割</th><th>勝ち</th></tr>
   ${hs.map(({h, list})=>{ const pct = h.starts? 100*list.length/h.starts : 0; return `<tr><td>${linkHorse(h)}</td><td>${list.length}回</td><td>${h.starts}戦</td><td><span class="sharebar"><i style="width:${pct.toFixed(1)}%"></i></span>${pct.toFixed(1)}%</td><td>${list.filter(r=>r.fin==='1').length}勝</td></tr>`; }).join('')}
   </table></div>
@@ -836,8 +909,18 @@ function trainerPage(name){
   if(!hs.length){ app.innerHTML = '<p>調教師が見つかりません。</p>'; return; }
   const s = famStats(hs);
   const rows = hs.slice().sort((a,b)=> (b.wins||0)-(a.wins||0) || (b.starts||0)-(a.starts||0));
+  const gradedHorses = hs.filter(h=>(h.graded_wins||[]).length);
+  const byBirth = hs.slice().filter(h=>h.birth).sort((a,b)=> String(a.birth).localeCompare(String(b.birth)));
+  const oldestH = byBirth[0], newestH = byBirth[byBirth.length-1];
+  const topWinH = rows[0];
+  const thl = [];
+  if(gradedHorses.length) thl.push(`<li>重賞勝ち馬：${gradedHorses.map(h=>`${linkHorse(h)}（${esc(h.graded_wins.join('・'))}）`).join('、')}</li>`);
+  if(topWinH && topWinH.wins) thl.push(`<li>所属馬の最多勝：${linkHorse(topWinH)}（${topWinH.wins}勝）</li>`);
+  if(oldestH) thl.push(`<li>所属馬で最も生年が古い馬：${linkHorse(oldestH)}（${esc(oldestH.birth_year)}年生）</li>`);
+  if(newestH && newestH!==oldestH) thl.push(`<li>所属馬で最も生年が新しい馬：${linkHorse(newestH)}（${esc(newestH.birth_year)}年生）</li>`);
   app.innerHTML = `<div class="silkband"><div class="t">★ ${esc(name)} ★</div><div class="s">寺田千代乃氏所有馬の所属記録（転厩した馬はのべ）</div></div>
   <p>所属馬 <b>${hs.length}頭</b>・通算 <b>${s.st}戦${s.wn}勝</b>（勝率 ${s.rate}%）・重賞勝ち馬 <b>${s.gr}頭</b></p>
+  ${thl.length?`<h2>厩舎の記録</h2><ul class="hlist">${thl.join('')}</ul>`:''}
   <div class="racewrap"><table class="races"><tr><th>馬名</th><th>生年</th><th>性別</th><th>戦績</th><th>重賞勝ち</th></tr>
   ${rows.map(h=>`<tr><td>${linkHorse(h)}</td><td>${esc(h.birth_year)}</td><td>${esc(h.sex)}</td><td>${h.starts}戦${h.wins}勝</td><td>${(h.graded_wins||[]).length? esc(h.graded_wins.join('・')) : '-'}</td></tr>`).join('')}
   </table></div>
@@ -1009,6 +1092,47 @@ function gensPage(){
   drawGens();
 }
 
+function vsPage(arg){
+  const ids = (arg||'').split('_').filter(Boolean);
+  const A = byId[ids[0]] || null;
+  const B = byId[ids[1]] || null;
+  const opts = sel => HORSES.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  let html = `<h1>2頭比較</h1>
+  <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの「⚖️ 別の馬と比べる」からも来られます。</p>
+  <div class="vsgrid">
+    <select class="fsel" onchange="location.hash='#/vs/'+this.value+'_${B?B.id:''}'"><option value="">― 馬Aを選ぶ ―</option>${opts(A?A.id:'')}</select>
+    <select class="fsel" onchange="location.hash='#/vs/${A?A.id:''}_'+this.value"><option value="">― 馬Bを選ぶ ―</option>${opts(B?B.id:'')}</select>
+  </div>`;
+  if(A && B){
+    const cell = (h, fn) => `<td>${fn(h)}</td>`;
+    const debut = h => { const v = (h.races||[]).filter(r=>!['取','除'].includes(r.fin)); return v.length ? `${esc(v[0].date)} ${esc(v[0].place)}・${esc(v[0].race)}（${esc(v[0].fin)}着）` : '未出走'; };
+    const rows = [
+      ['名前', h=>`${faceImg(h)}${linkHorse(h)}`],
+      ['生年月日', h=>esc(dash(h.birth))],
+      ['性別・毛色', h=>`${esc(dash(h.sex))}・${esc(dash(h.color))}`],
+      ['父', h=>`<a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a>`],
+      ['母', h=>esc(dash(h.dam))],
+      ['厩舎', h=>esc(dash(h.stable))],
+      ['生産', h=>esc(dash(h.breeder))],
+      ['馬名由来', h=>esc(dash(h.origin))],
+      ['通算成績', h=>`${h.starts}戦${h.wins}勝`],
+      ['獲得賞金', h=>esc(dash(h.prize))],
+      ['重賞勝ち', h=>(h.graded_wins||[]).length ? esc(h.graded_wins.join('、')) : '―'],
+      ['デビュー', debut],
+      ['最終出走', h=>h.last_race ? `${esc(h.last_race.date)} ${esc(h.last_race.place)}・${esc(h.last_race.race)}（${esc(h.last_race.fin)}着）` : '―'],
+      ['現況', h=>esc(statusOf(h))],
+    ];
+    html += `<div class="racewrap"><table class="races vstable"><tr><th></th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr>
+    ${rows.map(([k,fn])=>`<tr><th>${k}</th>${cell(A,fn)}${cell(B,fn)}</tr>`).join('')}
+    </table></div>`;
+    const shared = (A.races||[]).filter(r=>(B.races||[]).some(x=>x.rid===r.rid));
+    if(shared.length) html += `<h2>同じレースで対戦（${shared.length}回）</h2><ul class="hlist">${shared.map(r=>{ const rb = B.races.find(x=>x.rid===r.rid); return `<li>${r.full?`<a href="#/race/${encodeURIComponent(r.rid)}">${esc(r.race)}</a>`:esc(r.race)} <span class="small">${esc(r.date)} ${esc(r.place)}：${esc(A.name)} ${esc(r.fin)}着 ／ ${esc(B.name)} ${esc(rb.fin)}着</span></li>`; }).join('')}</ul>`;
+  } else if(A || B){
+    html += '<p class="small">もう1頭選ぶと、比較表が出ます。</p>';
+  }
+  app.innerHTML = html;
+}
+
 function route(){
   const hash = location.hash || '#/';
   const parts = hash.replace(/^#\//,'').split('/');
@@ -1016,6 +1140,9 @@ function route(){
   window.scrollTo(0,0);
   if(page==='' ) home();
   else if(page==='index') indexPage();
+  else if(page==='search') searchPage(parts[1] ? decodeURIComponent(parts.slice(1).join('/')) : '');
+  else if(page==='vs') vsPage(parts[1] || '');
+  else if(page==='breeder'){ const b=decodeURIComponent(parts.slice(1).join('/')); listPage('生産者 '+b, h=>h.breeder===b, h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・父${esc(h.sire)}・${h.starts}戦${h.wins}勝</span></li>`); }
   else if(page==='horse') horsePage(parts[1]);
   else if(page==='race') racePage(decodeURIComponent(parts.slice(1).join('/')));
   else if(page==='opp') oppPage(decodeURIComponent(parts.slice(1).join('/')));
