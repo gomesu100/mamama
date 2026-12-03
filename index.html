@@ -210,6 +210,8 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .frow .fl{font-size:12px;font-weight:800;color:#b05777;min-width:36px}
 .fchip{border:1.5px solid #f0b9c9;background:#fff;color:#7c4457;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .fchip.on{background:var(--peach);border-color:var(--peach);color:#fff}
+ul.hlist li.evperson{background:linear-gradient(135deg,#fff8e1,#fffdf5);border-color:#ecd28a}
+.evtag{display:inline-block;font-size:10.5px;font-weight:800;color:#8a6d1a;background:#fdf3d0;border:1px solid #ecd28a;border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px}
 .fsel{border:1.5px solid #f0b9c9;background:#fff;color:#7c4457;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;font-family:inherit;max-width:100%}
 .foldh{cursor:pointer;display:block;width:fit-content}
 .foldh:hover{background:linear-gradient(transparent 62%,#f9cbdc 62%)}
@@ -279,7 +281,7 @@ ul.xlist li{padding:4px 2px;border-bottom:1px dashed #f3d9e2}
 <header class="site">
   <div class="title"><a href="#/">千代乃氏所有馬Wiki</a></div>
   <nav class="main">
-    <a href="#/">トップ</a><span class="hasdrop"><button class="dropbtn" type="button">馬 ▾</button><span class="drop"><a href="#/index">全馬一覧</a><a href="#/active">現役馬</a><a href="#/graded">重賞勝ち馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">データ ▾</button><span class="drop"><a href="#/jockeys">騎手</a><a href="#/trainers">調教師</a><a href="#/rivals">対戦馬</a><a href="#/together">同時出走</a><a href="#/families">牝系（FNo）</a><a href="#/sires">種牡馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">読み物 ▾</button><span class="drop"><a href="#/feed">近況</a><a href="#/calendar">カレンダー</a><a href="#/chronicle">クロニクル</a><a href="#/owner">千代乃氏について</a></span></span>
+    <a href="#/">トップ</a><span class="hasdrop"><button class="dropbtn" type="button">馬 ▾</button><span class="drop"><a href="#/index">全馬一覧</a><a href="#/active">現役馬</a><a href="#/graded">重賞勝ち馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">データ ▾</button><span class="drop"><a href="#/jockeys">騎手</a><a href="#/trainers">調教師</a><a href="#/rivals">対戦馬</a><a href="#/together">同時出走</a><a href="#/families">牝系（FNo）</a><a href="#/sires">種牡馬</a></span></span><span class="hasdrop"><button class="dropbtn" type="button">読み物 ▾</button><span class="drop"><a href="#/feed">近況</a><a href="#/calendar">カレンダー</a><a href="#/chronicle">年表</a><a href="#/owner">千代乃氏について</a></span></span>
   </nav>
 </header>
 <main id="app"></main>
@@ -337,7 +339,7 @@ function home(){
     <a class="navtile" href="#/families"><span class="lb">牝系</span></a>
     <a class="navtile" href="#/feed"><span class="lb">近況</span></a>
     <a class="navtile" href="#/calendar"><span class="lb">カレンダー</span></a>
-    <a class="navtile" href="#/chronicle"><span class="lb">クロニクル</span></a>
+    <a class="navtile" href="#/chronicle"><span class="lb">年表</span></a>
     <a class="navtile" href="#/owner"><span class="lb">千代乃氏について</span></a>
   </div>
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,5); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
@@ -1053,44 +1055,81 @@ function calendarPage(){
   }
   app.innerHTML = html;
 }
+const GRADES_GR = ['G1','GI','G2','GII','G3','GIII','Jpn1','JpnI','Jpn2','JpnII','Jpn3','JpnIII'];
+const PEOPLE_EVENTS = [
+  {y:'1994', date:'1994/01/01', disp:'1994年', icon:'⭐', html:'寺田千代乃氏 馬主登録 <span class="small">ホソカワミクロンの細川益男氏の勧めで</span>'},
+  {y:'2026', date:'2026/01/01', disp:'2026年', icon:'⭐', html:'アート引越センター 創業50周年'}
+];
+function yearSummary(y){
+  const c = {b:0, d:0, w:0, g:0, r:0};
+  HORSES.forEach(h=>{
+    if(h.birth && h.birth.slice(0,4) === y) c.b++;
+    const valid = h.races.filter(r=>!['取','除'].includes(r.fin));
+    if(valid.length && valid[0].date.slice(0,4) === y) c.d++;
+    h.races.forEach(r=>{ if(r.fin === '1' && r.date.slice(0,4) === y){ c.w++; if(GRADES_GR.includes(r.grade)) c.g++; } });
+    const rawOut = (h.jra_out && h.jra_out !== '-') ? h.jra_out : (h.nar_out && h.nar_out !== '-' ? h.nar_out : '');
+    if(rawOut && rawOut.replace(/[.\-]/g, '/').slice(0, 4) === y) c.r++;
+  });
+  return c;
+}
+function yearStatRow(c){
+  return statRow([[c.b+'頭','誕生'],[c.d+'頭','デビュー'],[c.w+'勝','勝利'],[c.g+'勝','重賞勝ち',1],[c.r+'頭','登録抹消']]);
+}
 function chroniclePage(){
-  const GR = ['G1','GI','G2','GII','G3','GIII','Jpn1','JpnI','Jpn2','JpnII','Jpn3','JpnIII'];
   const years = {};
-  const slot = y => (years[y] ||= {b:0, d:0, w:0, g:0});
+  const slot = y => (years[y] ||= {b:0, d:0, w:0, g:0, r:0});
   HORSES.forEach(h=>{
     if(h.birth) slot(h.birth.slice(0,4)).b++;
     const valid = h.races.filter(r=>!['取','除'].includes(r.fin));
     if(valid.length) slot(valid[0].date.slice(0,4)).d++;
-    h.races.forEach(r=>{ if(r.fin !== '1') return; const c = slot(r.date.slice(0,4)); c.w++; if(GR.includes(r.grade)) c.g++; });
+    h.races.forEach(r=>{ if(r.fin !== '1') return; const c = slot(r.date.slice(0,4)); c.w++; if(GRADES_GR.includes(r.grade)) c.g++; });
+    const rawOut = (h.jra_out && h.jra_out !== '-') ? h.jra_out : (h.nar_out && h.nar_out !== '-' ? h.nar_out : '');
+    if(rawOut) slot(rawOut.replace(/[.\-]/g, '/').slice(0, 4)).r++;
   });
+  PEOPLE_EVENTS.forEach(p=>slot(p.y));
   const ys = Object.keys(years).sort().reverse();
-  app.innerHTML = `<h1>クロニクル（年別）</h1><ul class="hlist">${ys.map(y=>{ const c = years[y]; return `<li><a href="#/year/${y}"><b>${y}年</b></a> <span class="small">誕生${c.b}頭・デビュー${c.d}頭・勝利${c.w}勝（うち重賞${c.g}勝）</span></li>`; }).join('')}</ul>`;
+  app.innerHTML = `<h1>年表（年別）</h1>` + ys.map(y=>{ const c = years[y]; const pe = PEOPLE_EVENTS.filter(p=>p.y===y); return `<h2><a href="#/year/${y}">${y}年</a></h2>${yearStatRow(c)}${pe.length?`<p class="small">⭐ この年の人の出来事：${pe.map(p=>p.html).join('／')}</p>`:''}`; }).join('');
+}
+function evFilter(btn){
+  btn.classList.toggle('on');
+  const off = new Set([...document.querySelectorAll('.fchip.evf:not(.on)')].map(b=>b.dataset.t));
+  document.querySelectorAll('#evlist li').forEach(li=>{
+    const ts = (li.dataset.t || '').split(' ').filter(Boolean);
+    li.style.display = ts.some(t=>off.has(t)) ? 'none' : '';
+  });
 }
 function yearPage(y){
-  const GR = ['G1','GI','G2','GII','G3','GIII','Jpn1','JpnI','Jpn2','JpnII','Jpn3','JpnIII'];
+  const GR = GRADES_GR;
+  const firstWinRid = {};
+  HORSES.forEach(h=>{ const w = h.races.find(r=>r.fin === '1'); if(w) firstWinRid[h.id] = w.rid; });
   const ev = [];
   HORSES.forEach(h=>{
-    if(h.birth && h.birth.startsWith(y)) ev.push({date: h.birth, icon: '🎂', html: `${linkHorse(h)} 誕生 <span class="small">父${esc(h.sire)}・母${esc(damName(h.dam))}</span>`});
+    if(h.birth && h.birth.startsWith(y)) ev.push({date: h.birth, icon: '🎂', t: ['birth'], html: `${linkHorse(h)} 誕生 <span class="small">父${esc(h.sire)}・母${esc(damName(h.dam))}</span>`});
     const valid = h.races.filter(r=>!['取','除'].includes(r.fin));
-    if(valid.length && valid[0].date.startsWith(y)) ev.push({date: valid[0].date, icon: '🐴', html: `${linkHorse(h)} デビュー <span class="small">${esc(valid[0].place)}・${esc(valid[0].race)} ${esc(valid[0].fin)}着</span>`});
+    if(valid.length && valid[0].date.startsWith(y)) ev.push({date: valid[0].date, icon: '🐴', t: ['debut'], html: `${linkHorse(h)} デビュー <span class="small">${esc(valid[0].place)}・${esc(valid[0].race)} ${esc(valid[0].fin)}着</span>`});
     h.races.forEach(r=>{
       if(!r.date.startsWith(y)) return;
-      if(r.fin === '1') ev.push({date: r.date, icon: GR.includes(r.grade) ? '🏆' : '🥇', html: `${linkHorse(h)} 勝利 <span class="small">${esc(r.place)}・${esc(r.race)}${r.grade && r.grade !== '-' ? '（' + esc(r.grade) + '）' : ''}</span>`});
-      else if(['G1','GI','Jpn1','JpnI'].includes(r.grade)) ev.push({date: r.date, icon: '🎫', html: `${linkHorse(h)} G1出走 <span class="small">${esc(r.place)}・${esc(r.race)} ${esc(r.fin)}着</span>`});
-      (r.fam || []).forEach(f => ev.push({date: r.date, icon: '🏠', html: `${linkHorse(h)} 一家対決 <span class="small">${esc(r.place)}・${esc(r.race)}：${f.k === '寿' ? '寺田寿男氏' : '寺田秀樹氏'}の${esc(f.opp)}と${f.scr ? '同レース（相手は取消）' : '対戦'}</span>`}));
+      if(r.fin === '1'){ const ts = []; if(firstWinRid[h.id] === r.rid) ts.push('firstwin'); if(GR.includes(r.grade)) ts.push('graded'); ev.push({date: r.date, icon: GR.includes(r.grade) ? '🏆' : '🥇', t: ts, html: `${linkHorse(h)} 勝利 <span class="small">${esc(r.place)}・${esc(r.race)}${r.grade && r.grade !== '-' ? '（' + esc(r.grade) + '）' : ''}</span>`}); }
+      else if(['G1','GI','Jpn1','JpnI'].includes(r.grade)) ev.push({date: r.date, icon: '🎫', t: [], html: `${linkHorse(h)} G1出走 <span class="small">${esc(r.place)}・${esc(r.race)} ${esc(r.fin)}着</span>`});
+      (r.fam || []).forEach(f => ev.push({date: r.date, icon: '🏠', t: [], html: `${linkHorse(h)} 一家対決 <span class="small">${esc(r.place)}・${esc(r.race)}：${f.k === '寿' ? '寺田寿男氏' : '寺田秀樹氏'}の${esc(f.opp)}と${f.scr ? '同レース（相手は取消）' : '対戦'}</span>`}));
     });
-    (h.titles || []).filter(t => t.text === 'レコード勝ち').forEach(t => { const d = (t.detail || '').slice(0, 10); if(d.startsWith(y)) ev.push({date: d, icon: '⏱', html: `${linkHorse(h)} レコード勝ち <span class="small">${esc(t.note || '')}</span>`}); });
+    (h.titles || []).filter(t => t.text === 'レコード勝ち').forEach(t => { const d = (t.detail || '').slice(0, 10); if(d.startsWith(y)) ev.push({date: d, icon: '⏱', t: [], html: `${linkHorse(h)} レコード勝ち <span class="small">${esc(t.note || '')}</span>`}); });
     const rawOut = (h.jra_out && h.jra_out !== '-') ? h.jra_out : (h.nar_out && h.nar_out !== '-' ? h.nar_out : '');
     if(rawOut){
       const out = rawOut.replace(/[.\-]/g, '/');
-      if(out.slice(0, 4) === y) ev.push({date: out.length >= 10 ? out : y + '/01/01', icon: '🩷', html: `${linkHorse(h)} 登録抹消`});
+      if(out.slice(0, 4) === y) ev.push({date: out.length >= 10 ? out : y + '/01/01', icon: '🩷', t: ['retire'], html: `${linkHorse(h)} 登録抹消`});
     }
   });
   const byRid = {};
   HORSES.forEach(h => h.races.forEach(r => { (byRid[r.rid] = byRid[r.rid] || []).push({h, r}); }));
-  Object.values(byRid).forEach(lst => { if(lst.length >= 2 && lst[0].r.date.startsWith(y)) ev.push({date: lst[0].r.date, icon: '🤝', html: `同時出走 <span class="small">${esc(lst[0].r.place)}・${esc(lst[0].r.race)}：${lst.map(x => linkHorse(x.h)).join(' と ')}</span>`}); });
+  Object.values(byRid).forEach(lst => { if(lst.length >= 2 && lst[0].r.date.startsWith(y)) ev.push({date: lst[0].r.date, icon: '🤝', t: [], html: `同時出走 <span class="small">${esc(lst[0].r.place)}・${esc(lst[0].r.race)}：${lst.map(x => linkHorse(x.h)).join(' と ')}</span>`}); });
+  PEOPLE_EVENTS.filter(p=>p.y === y).forEach(p => ev.push({date: p.date, disp: p.disp, icon: p.icon, t: ['person'], html: `${p.html} <span class="evtag">人の出来事</span>`}));
   ev.sort((a, b) => a.date.localeCompare(b.date));
-  app.innerHTML = `<h1>${y}年のクロニクル</h1><p class="small"><a href="#/chronicle">年一覧へ</a>／全${ev.length}件</p><ul class="hlist">${ev.map(e => `<li><span class="small">${esc(e.date)}</span> ${e.icon} ${e.html}</li>`).join('')}</ul>`;
+  const c = yearSummary(y);
+  const chip = (t, l)=>`<button class="fchip evf on" data-t="${t}" onclick="evFilter(this)">${l}</button>`;
+  app.innerHTML = `<h1>${y}年の年表</h1><p class="small"><a href="#/chronicle">年表（年別）へ</a>／全${ev.length}件</p>${yearStatRow(c)}
+  <div class="frow"><span class="fl">絞る</span>${chip('birth','🎂 誕生')}${chip('debut','🐴 デビュー')}${chip('firstwin','🥇 初勝利')}${chip('graded','🏆 重賞勝ち')}${chip('retire','🩷 引退')}${chip('person','⭐ 人の出来事')}</div>
+  <ul class="hlist" id="evlist">${ev.map(e => `<li${e.t && e.t.length ? ` data-t="${e.t.join(' ')}"` : ''}${e.t && e.t.includes('person') ? ' class="evperson"' : ''}><span class="small">${esc(e.disp || e.date)}</span> ${e.icon} ${e.html}</li>`).join('')}</ul>`;
 }
 function genName(y){ return String((+y+3)%100).padStart(2,'0') + '世代'; }
 function prizeSum(h){ return (h.races||[]).reduce((a,r)=>a + (parseFloat(String(r.prize).replace(/[^0-9.]/g,'')) || 0), 0); }
