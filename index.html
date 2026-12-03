@@ -699,7 +699,7 @@ function pedSection(h, tabsInner){
   if(!ped && !tabsInner) return '';
   if(!ped) return `<h2 class="foldh" onclick="foldT(this)">血統表 <span class="farr">ひらく ▾</span></h2>\n  <div class="foldbody" style="display:none">${tabsInner}</div>`;
   const tree = ped.tree;
-  const dups = dupMap(tree);
+  const dups = crossPoints(tree);
   const rows = Array.from({length:32},()=>[]);
   for(let L=1;L<=5;L++){
     const span = 2**(5-L);
