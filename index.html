@@ -1134,7 +1134,7 @@ function chroniclePage(){
   ${tblYears.map(y=>`<tr>${orow(y, oys[y] || OEMPTY)}</tr>`).join('')}
   <tr class="totrow"><td>合計</td><td>${tot.s}</td><td>${tot.w1}</td><td>${pct(tot.w1, tot.s)}</td><td>${tot.g}勝</td><td>${fmtPrize(tot.prize)}</td><td>―</td><td>${tot.d}頭</td><td>${tot.r}頭</td><td>${buyTot.n}頭 ${fmtMan(buyTot.t)}</td></tr>
   </table></div>`;
-  app.innerHTML = `<h1>年表（年別）</h1>` + otable + ys.map(y=>{ const c = years[y]; const pe = PEOPLE_EVENTS.filter(p=>p.y===y); return `<h2><a href="#/year/${y}">${y}年</a></h2>${yearStatRow(c)}${pe.length?`<p class="small">⭐ この年の人の出来事：${pe.map(p=>p.html).join('／')}</p>`:''}`; }).join('');
+  app.innerHTML = `<h1>年表（年別）</h1>` + otable + ys.map(y=>{ const c = years[y]; const pe = PEOPLE_EVENTS.filter(p=>p.y===y); return `<h2><a href="#/year/${y}">${y}年</a></h2>${yearStatRow(c)}${pe.length?`<p class="small">⭐ この年の千代乃氏の出来事：${pe.map(p=>p.html).join('／')}</p>`:''}`; }).join('');
 }
 function evFilter(btn){
   btn.classList.toggle('on');
@@ -1169,12 +1169,12 @@ function yearPage(y){
   const byRid = {};
   HORSES.forEach(h => h.races.forEach(r => { (byRid[r.rid] = byRid[r.rid] || []).push({h, r}); }));
   Object.values(byRid).forEach(lst => { if(lst.length >= 2 && lst[0].r.date.startsWith(y)) ev.push({date: lst[0].r.date, icon: '🤝', t: [], html: `同時出走 <span class="small">${esc(lst[0].r.place)}・${esc(lst[0].r.race)}：${lst.map(x => linkHorse(x.h)).join(' と ')}</span>`}); });
-  PEOPLE_EVENTS.filter(p=>p.y === y).forEach(p => ev.push({date: p.date, disp: p.disp, icon: p.icon, t: ['person'], html: `${p.html} <span class="evtag">人の出来事</span>`}));
+  PEOPLE_EVENTS.filter(p=>p.y === y).forEach(p => ev.push({date: p.date, disp: p.disp, icon: p.icon, t: ['person'], html: `${p.html} <span class="evtag">千代乃氏の出来事</span>`}));
   ev.sort((a, b) => a.date.localeCompare(b.date));
   const c = yearSummary(y);
   const chip = (t, l)=>`<button class="fchip evf on" data-t="${t}" onclick="evFilter(this)">${l}</button>`;
   app.innerHTML = `<h1>${y}年の年表</h1><p class="small"><a href="#/chronicle">年表（年別）へ</a>／全${ev.length}件</p>${yearStatRow(c)}
-  <div class="frow"><span class="fl">絞る</span>${chip('birth','🎂 誕生')}${chip('debut','🐴 デビュー')}${chip('firstwin','🥇 初勝利')}${chip('graded','🏆 重賞勝ち')}${chip('retire','🩷 引退')}${chip('person','⭐ 人の出来事')}</div>
+  <div class="frow"><span class="fl">絞る</span>${chip('birth','🎂 誕生')}${chip('debut','🐴 デビュー')}${chip('firstwin','🥇 初勝利')}${chip('graded','🏆 重賞勝ち')}${chip('retire','🩷 引退')}${chip('person','⭐ 千代乃氏の出来事')}</div>
   <ul class="hlist" id="evlist">${ev.map(e => `<li${e.t && e.t.length ? ` data-t="${e.t.join(' ')}"` : ''}${e.t && e.t.includes('person') ? ' class="evperson"' : ''}><span class="small">${esc(e.disp || e.date)}</span> ${e.icon} ${e.html}</li>`).join('')}</ul>`;
 }
 function genName(y){ return String((+y+3)%100).padStart(2,'0') + '世代'; }
