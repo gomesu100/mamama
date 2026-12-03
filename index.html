@@ -90,6 +90,7 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .vspill{border:1px solid #f4a7bd;background:#fff5f7;color:#d6336c;border-radius:999px;padding:1px 10px;font-size:.8rem;cursor:pointer;margin-left:6px}
 .imgbtn{border:2px solid #f06595;background:linear-gradient(180deg,#ff8fab,#f06595);color:#fff;border-radius:999px;padding:10px 28px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 8px rgba(240,101,149,.35)}
 .imgbtn:active{transform:translateY(1px)}
+.genimg{width:100%;height:auto;border-radius:12px;border:1.5px solid #f4a7bd;display:block}
 .vsraces{margin-top:6px;font-size:.82rem;line-height:1.5}
 .vsraces div{padding:1px 4px;border-radius:6px}
 .vsraces div.vsglow{background:#ffedb0;box-shadow:0 0 0 1px #f2c94c inset;font-weight:700}
@@ -1285,7 +1286,7 @@ function matingPage(arg){
       const base = n => String(n||'').split(/[（(]/)[0];
       const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
       if(kids.length) html += `<h2>実際にこの組み合わせの馬</h2><ul class="hlist">${kids.map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>`;
-      html += `<p style="text-align:center;margin:22px 0 6px"><button class="imgbtn" onclick="matingImage('${S.id}','${D.id}')">🖼 画像を出力</button></p>`;
+      html += `<p style="text-align:center;margin:22px 0 6px"><button class="imgbtn" onclick="matingImage('${S.id}','${D.id}')">🖼 画像を出力</button></p><div id="imgprev"></div>`;
     }
   } else if(S || D){
     html += '<p class="small">2頭とも選ぶと、血統表が出ます。</p>';
@@ -1395,10 +1396,12 @@ async function matingImage(sid,did){
   }catch(e){}
   const cv=drawMatingCard(S,D);
   if(!cv) return;
-  const a=document.createElement('a');
-  a.download=`mating-${S.id}_${D.id}.png`;
-  a.href=cv.toDataURL('image/png');
-  document.body.appendChild(a); a.click(); a.remove();
+  const url=cv.toDataURL('image/png');
+  const box=document.getElementById('imgprev');
+  if(box){
+    box.innerHTML=`<p class="small" style="text-align:center">画像ができました。長押しで保存できます（<a href="${url}" download="mating-${S.id}_${D.id}.png">ダウンロードはこちら</a>）</p><img class="genimg" src="${url}" alt="${esc(S.name)} × ${esc(D.name)} の架空配合画像">`;
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+  }
 }
 
 function route(){
