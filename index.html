@@ -95,6 +95,11 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .matchbox .t{font-weight:700;margin-bottom:4px}
 .matchbox ul{margin:0;padding-left:20px}
 .wins div.vsglow{background:#ffedb0;box-shadow:0 0 0 1px #f2c94c inset;font-weight:700;border-radius:6px;padding:1px 4px}
+.pk{position:relative;flex:1;min-width:200px}
+.pkList{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--hatch-widget-surface,#fff);border:1.5px solid #f4a7bd;border-radius:10px;z-index:40;max-height:264px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.pkList button{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #fdeef2;padding:8px 10px;cursor:pointer;font-size:.95rem;color:inherit;font-family:inherit}
+.pkList button:last-child{border-bottom:none}
+.pkList button:hover{background:#fff5f7}
 .gbox .t{font-weight:800;font-size:16px;color:#8a6d00}
 .gbox ul{margin:6px 0 2px;padding-left:18px}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
@@ -1103,6 +1108,25 @@ function gensPage(){
   drawGens();
 }
 
+function pkHtml(page, side, cur){
+  return `<div class="pk"><input class="search pkIn" data-page="${page}" data-side="${side}" placeholder="馬名を入力すると候補が出ます" value="${cur?esc(cur.name):''}" oninput="pkInput(this)" onfocus="pkInput(this)" onblur="pkBlur(this)"><div class="pkList" style="display:none"></div></div>`;
+}
+function pkInput(inp){
+  const list = inp.parentElement.querySelector('.pkList');
+  const q = inp.value.trim();
+  const hits = q ? HORSES.filter(h=>searchHit(horseKeys(h), q)).slice(0,12) : [];
+  if(!hits.length){ list.style.display='none'; list.innerHTML=''; return; }
+  list.innerHTML = hits.map(h=>`<button type="button" onmousedown="pkPick(this)" data-id="${h.id}" data-page="${inp.dataset.page}" data-side="${inp.dataset.side}">${faceImg(h)}${esc(h.name)} <span class="small">${esc(h.birth_year)}年生</span></button>`).join('');
+  list.style.display='block';
+}
+function pkBlur(inp){ setTimeout(()=>{ const l = inp.parentElement.querySelector('.pkList'); if(l) l.style.display='none'; }, 150); }
+function pkPick(btn){
+  const page = btn.dataset.page, side = btn.dataset.side, id = btn.dataset.id;
+  const raw = (location.hash.replace(/^#\//,'').split('/')[1] || '').split('_');
+  let a = raw[0]||'', b = raw[1]||'';
+  if(side==='A' || side==='S') a = id; else b = id;
+  location.hash = '#/' + page + '/' + a + '_' + b;
+}
 function vsFold(btn){
   const d = btn.parentElement.querySelector('.vsraces');
   if(!d) return;
@@ -1120,15 +1144,14 @@ function vsFilter(inp, side){
   if(cur && !list.some(h=>h.id===cur)){ const h=byId[cur]; if(h) sel.innerHTML += `<option value="${h.id}" selected>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`; }
 }
 function vsPage(arg){
-  const ids = (arg||'').split('_').filter(Boolean);
-  const A = byId[ids[0]] || null;
-  const B = byId[ids[1]] || null;
-  const opts = sel => HORSES.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  const raw = (arg||'').split('_');
+  const A = byId[raw[0]] || null;
+  const B = byId[raw[1]] || null;
   let html = `<h1>2頭比較</h1>
   <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの近況の下にある「⚖️ ほかの馬と比べる」からも来られます。<a href="#/mating">🧬 架空配合で遊ぶ</a></p>
   <div class="vsgrid">
-    <div><input class="search" placeholder="🔍 馬Aを名前で絞り込み" oninput="vsFilter(this,'A')"><select class="fsel" id="vsSelA" onchange="location.hash='#/vs/'+this.value+'_${B?B.id:''}'"><option value="">― 馬Aを選ぶ ―</option>${opts(A?A.id:'')}</select></div>
-    <div><input class="search" placeholder="🔍 馬Bを名前で絞り込み" oninput="vsFilter(this,'B')"><select class="fsel" id="vsSelB" onchange="location.hash='#/vs/${A?A.id:''}_'+this.value"><option value="">― 馬Bを選ぶ ―</option>${opts(B?B.id:'')}</select></div>
+    ${pkHtml('vs','A',A)}
+    ${pkHtml('vs','B',B)}
   </div>`;
   if(A && B){
     const generic = n => /未勝利|新馬|勝クラス/.test(n||'');
@@ -1232,15 +1255,14 @@ function matingFilter(inp, side){
   if(cur && !list.some(h=>h.id===cur)){ const h=byId[cur]; if(h) sel.innerHTML += `<option value="${h.id}" selected>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`; }
 }
 function matingPage(arg){
-  const ids = (arg||'').split('_').filter(Boolean);
-  const S = byId[ids[0]] || null;
-  const D = byId[ids[1]] || null;
-  const opts = (pool, sel) => pool.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  const raw = (arg||'').split('_');
+  const S = byId[raw[0]] || null;
+  const D = byId[raw[1]] || null;
   let html = `<h1>架空配合</h1>
   <p class="small">2頭を選ぶと、「もしこの2頭の仔が生まれたら」の5代血統表とクロスを表示します。実在の配合ではありません、遊びのページです。</p>
   <div class="vsgrid">
-    <div><input class="search" placeholder="🔍 名前で絞り込み" oninput="matingFilter(this,'S')"><select class="fsel" id="mtSelS" onchange="location.hash='#/mating/'+this.value+'_${D?D.id:''}'"><option value="">― 1頭目を選ぶ ―</option>${opts(matingPool('S'), S?S.id:'')}</select></div>
-    <div><input class="search" placeholder="🔍 名前で絞り込み" oninput="matingFilter(this,'D')"><select class="fsel" id="mtSelD" onchange="location.hash='#/mating/${S?S.id:''}_'+this.value"><option value="">― 2頭目を選ぶ ―</option>${opts(matingPool('D'), D?D.id:'')}</select></div>
+    ${pkHtml('mating','S',S)}
+    ${pkHtml('mating','D',D)}
   </div>`;
   const okS = !!S;
   const okD = !!D;
@@ -1258,6 +1280,9 @@ function matingPage(arg){
       html += `<p class="small">青＝牡、ピンク＝牝。★はこの仔の血統表の中で重複する祖先（クロス）。</p>`;
       const xs = foalCrosses(t);
       html += `<h2>クロス</h2>` + (xs.length ? `<ul class="xlist">${xs.map(x=>`<li>★ <a href="#/anc/${encodeURIComponent(x.name)}">${esc(x.name)}</a> <span class="small">${esc(x.note)}（血量 ${parseFloat(x.blood.toFixed(2))}%）</span></li>`).join('')}</ul><p class="small">表記はnetkeiba式：仔の血統表での世代数（1頭目側×2頭目側）。別の重複祖先の陰に隠れる祖先は数えません。</p>` : `<p class="small">5代血統表の中に重複する祖先はありませんでした。</p>`);
+      const base = n => String(n||'').split(/[（(]/)[0];
+      const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
+      if(kids.length) html += `<h2>実際にこの組み合わせの馬</h2><div class="cards">${kids.map(horseCard).join('')}</div>`;
     }
   } else if(S || D){
     html += '<p class="small">2頭とも選ぶと、血統表が出ます。</p>';
