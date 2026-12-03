@@ -177,6 +177,12 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .acard{transition:transform .15s,box-shadow .15s}
 .acard:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,140,160,.28)}
 .card{transition:transform .15s,box-shadow .15s}
+.playtiles{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.playtile{flex:1 1 150px;max-width:230px;text-decoration:none;text-align:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 10px 13px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;display:block}
+.playtile:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,140,160,.30)}
+.playtile .ic{font-size:42px;line-height:1.1;background:var(--head);border:1.5px solid var(--line);border-radius:16px;width:78px;height:78px;margin:0 auto 9px;display:flex;align-items:center;justify-content:center}
+.playtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:16.5px}
+.playtile .ds{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,140,160,.28)}
 .fpanel{background:#fff;border:2px solid #fbd9e2;border-radius:16px;padding:10px 14px 12px;margin:10px 0}
 .fpanel .fh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#7c4457;font-size:14.5px}
@@ -289,6 +295,7 @@ function home(){
   const otherOwnerWins = 46; // 他馬主時代の勝利は全て地方分（経歴データから2026-11-12に検証）
   const graded = HORSES.filter(h=>h.graded_wins.length).slice().sort((a,b)=> (b.birth||b.birth_year).localeCompare(a.birth||a.birth_year));
   const active = HORSES.filter(h=>h.active);
+  const clsB = c => c==='オープン' ? 'op' : c==='3勝クラス' ? 'c3' : c==='2勝クラス' ? 'c2' : c==='1勝クラス' ? 'c1' : c==='未出走' ? 'c9' : 'c0';
   const years = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort();
   let firstRace=null, firstHorse='';
   HORSES.forEach(h=>h.races.forEach(r=>{ if(!firstRace || r.date<firstRace.date){ firstRace=r; firstHorse=h.name; } }));
@@ -307,8 +314,13 @@ function home(){
   ${todayBox()}
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,10); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><ul class="hlist">${graded.map(h=>`<li>${linkHorse(h)} <span style="color:#e6a817;letter-spacing:1px">${'★'.repeat(h.graded.length)}</span> <span class="small">重賞${h.graded.length}勝：${esc(h.graded_wins.join('、'))}</span></li>`).join('')}</ul>
-  <h2>現役馬</h2><ul class="hlist">${active.map(h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.stable)}・父${esc(h.sire)}</span></li>`).join('')}</ul>
-  <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/gen/${y}">${y}年生</a>`).join(' ')}</p>`;
+  <h2>現役馬</h2><div class="acards">${active.map(h=>`<div class="acard">
+    <div>${faceImg(h)}${linkHorse(h)}</div>
+    <div style="margin-top:6px">${h.class_label==='オープン'?`<span class="bdg op">OP オープン</span>`:`<span class="bdg ${clsB(h.class_label)}">${esc(h.class_label)}</span>`}${h.stable_status==='放牧'?`<span class="bdg houmoku">放牧中</span>`:h.stable_status==='在厩'?`<span class="bdg zaikyu">在厩</span>`:h.stable_status==='地方在厩'?`<span class="bdg zaikyu">地方在厩</span>`:''}${h.graded_wins.length?`<span class="bdg gold">★重賞勝ち</span>`:''}</div>
+    <div class="meta">${esc(h.birth_year)}年生・${esc(h.stable)}<br>父 ${esc(h.sire)}</div>
+  </div>`).join('')}</div>
+  <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/gen/${y}">${y}年生</a>`).join(' ')}</p>
+  <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
 }
 
 function atab(t, btn){
@@ -699,7 +711,7 @@ function famStats(hs){ const st = hs.reduce((a,h)=>a+(h.starts||0),0), wn = hs.r
 function familiesPage(){
   const groups = {}; HORSES.forEach(h=>{ (groups[h.fno||'-'] ||= []).push(h); });
   app.innerHTML = `<h1>牝系（ファミリーナンバー）</h1>` + Object.keys(groups).sort().map(f=>{ const hs = groups[f], s = famStats(hs);
-    return `<h2><a href="#/family/${encodeURIComponent(f)}">${esc(f)}</a>（${hs.length}頭）</h2><p class="small">通算 ${s.st}戦${s.wn}勝・勝率${s.rate}%・重賞勝ち${s.gr}頭${s.top && s.top.wins ? `・最多勝は${linkHorse(s.top)}（${s.top.wins}勝）` : ''}</p><p class="small">${hs.map(linkHorse).join('、')}</p>`; }).join('');
+    return `<h2><a href="#/family/${encodeURIComponent(f)}">${esc(f)}</a>（${hs.length}頭）</h2>${statRow([[hs.length+'頭','所属馬'],[s.st+'戦','通算出走'],[s.wn+'勝','勝利'],[s.rate+'%','勝率'],[s.gr+'頭','重賞勝ち馬',1]])}${s.top && s.top.wins ? `<p class="small">最多勝は${linkHorse(s.top)}（${s.top.wins}勝）</p>` : ''}<p class="small">${hs.map(linkHorse).join('、')}</p>`; }).join('');
 }
 function stablesOf(h){
   const out = [];
