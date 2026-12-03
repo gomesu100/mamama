@@ -84,6 +84,8 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .todaybox{border:2px solid #ecc65d;background:linear-gradient(135deg,#fff8e1,#fff);border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .todaybox .t{font-weight:800;color:#96700a;margin-bottom:2px}
 .gbox{border:2px solid #eec95c;background:linear-gradient(135deg,#fff9e0,#fdeef2);border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.vsbox{border:1.5px solid #f4a7bd;background:#fff;border-radius:12px;padding:9px 12px;margin:10px 0;text-align:center}
+.vsbox a{font-weight:700;text-decoration:none}
 .gbox .t{font-weight:800;font-size:16px;color:#8a6d00}
 .gbox ul{margin:6px 0 2px;padding-left:18px}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
@@ -553,7 +555,6 @@ function horsePage(id){
   const nameSub = enName ? `<div class="namesub"><span class="enname">${esc(enName)}</span></div>` : '';
   app.innerHTML = `<h1>${faceImg(h,'faceL')}${esc(h.name)}</h1>
   ${nameSub}
-  <p class="small"><a href="#/vs/${h.id}_">⚖️ 別の馬と比べる</a></p>
   <table class="infobox">
     <tr><th>性別</th><td>${esc(dash(h.sex))}</td></tr>
     <tr><th>生年月日</th><td>${esc(dash(h.birth))}</td></tr>
@@ -578,6 +579,7 @@ function horsePage(id){
   ${h.death_fact?`<div>${esc(h.death_fact)}</div>`:`<div>現況：${esc(statusOf(h))}${h.note_disp && h.note_disp!=='-' && h.note_disp!=='現役' && h.note_disp!==statusOf(h) ? '（'+esc(h.note_disp)+'）' : ''}</div>`}
   ${(h.updates&&h.updates.length)?`<div class="chatrow"><div class="chatface">${h.face?`<img src="${h.face}" alt="">`:'★'}</div><div class="chatbubbles">${h.updates.map(u=>`<div class="bubble">${u.date?`<span class="bd">${esc(u.date)}</span>`:''}${esc(u.text||'')}</div>`).join('')}</div></div>`:''}
   </div>
+  <div class="vsbox"><a href="#/vs/${h.id}_">⚖️ ほかの馬と比べる</a></div>
   ${h.lead_intro?`<h2 class="foldh" onclick="foldT(this)">誘導馬紹介 <span class="farr">ひらく ▾</span></h2><div class="foldbody" style="display:none"><div class="scrap"><div class="src">${esc(h.lead_intro.course)}の誘導馬（${esc(h.lead_intro.debut)}デビュー）</div>${h.lead_intro.catch?`<p><b>${esc(h.lead_intro.catch)}</b></p>`:''}<p>${esc(h.lead_intro.text)}</p>${h.lead_intro.wins?`<p class="small">主な勝ち鞍・成績等：${esc(h.lead_intro.wins)}</p>`:''}<p class="small">出典：JRA公式・誘導馬紹介ページ</p></div></div>`:''}
   ${(h.career_disp && (h.career_disp.includes('→') || h.career_disp.includes('（馬主'))) ? `<h2 class="foldh" onclick="foldT(this)">経歴 <span class="farr">ひらく ▾</span></h2><div class="foldbody" style="display:none"><p>${esc(h.career_disp)}</p></div>` : ''}
   ${prodHtml}
@@ -1092,16 +1094,25 @@ function gensPage(){
   drawGens();
 }
 
+function vsFilter(inp, side){
+  const sel = document.getElementById('vsSel'+side);
+  if(!sel) return;
+  const cur = sel.value;
+  const q = (inp.value||'').trim();
+  const list = HORSES.filter(h=>searchHit(horseKeys(h), q));
+  sel.innerHTML = `<option value="">― 馬${side}を選ぶ ―</option>` + list.map(h=>`<option value="${h.id}"${cur===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  if(cur && !list.some(h=>h.id===cur)){ const h=byId[cur]; if(h) sel.innerHTML += `<option value="${h.id}" selected>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`; }
+}
 function vsPage(arg){
   const ids = (arg||'').split('_').filter(Boolean);
   const A = byId[ids[0]] || null;
   const B = byId[ids[1]] || null;
   const opts = sel => HORSES.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
   let html = `<h1>2頭比較</h1>
-  <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの「⚖️ 別の馬と比べる」からも来られます。</p>
+  <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの近況の下にある「⚖️ ほかの馬と比べる」からも来られます。</p>
   <div class="vsgrid">
-    <select class="fsel" onchange="location.hash='#/vs/'+this.value+'_${B?B.id:''}'"><option value="">― 馬Aを選ぶ ―</option>${opts(A?A.id:'')}</select>
-    <select class="fsel" onchange="location.hash='#/vs/${A?A.id:''}_'+this.value"><option value="">― 馬Bを選ぶ ―</option>${opts(B?B.id:'')}</select>
+    <div><input class="search" placeholder="🔍 馬Aを名前で絞り込み" oninput="vsFilter(this,'A')"><select class="fsel" id="vsSelA" onchange="location.hash='#/vs/'+this.value+'_${B?B.id:''}'"><option value="">― 馬Aを選ぶ ―</option>${opts(A?A.id:'')}</select></div>
+    <div><input class="search" placeholder="🔍 馬Bを名前で絞り込み" oninput="vsFilter(this,'B')"><select class="fsel" id="vsSelB" onchange="location.hash='#/vs/${A?A.id:''}_'+this.value"><option value="">― 馬Bを選ぶ ―</option>${opts(B?B.id:'')}</select></div>
   </div>`;
   if(A && B){
     const cell = (h, fn) => `<td>${fn(h)}</td>`;
