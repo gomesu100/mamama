@@ -1282,7 +1282,7 @@ function matingPage(arg){
       html += `<h2>クロス</h2>` + (xs.length ? `<ul class="xlist">${xs.map(x=>`<li>★ <a href="#/anc/${encodeURIComponent(x.name)}">${esc(x.name)}</a> <span class="small">${esc(x.note)}（血量 ${parseFloat(x.blood.toFixed(2))}%）</span></li>`).join('')}</ul><p class="small">表記はnetkeiba式：仔の血統表での世代数（1頭目側×2頭目側）。別の重複祖先の陰に隠れる祖先は数えません。</p>` : `<p class="small">5代血統表の中に重複する祖先はありませんでした。</p>`);
       const base = n => String(n||'').split(/[（(]/)[0];
       const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
-      if(kids.length) html += `<h2>実際にこの組み合わせの馬</h2><div class="cards">${kids.map(horseCard).join('')}</div>`;
+      if(kids.length) html += `<h2>実際にこの組み合わせの馬</h2><ul class="hlist">${kids.map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>`;
     }
   } else if(S || D){
     html += '<p class="small">2頭とも選ぶと、血統表が出ます。</p>';
