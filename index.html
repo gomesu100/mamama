@@ -190,6 +190,10 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .hchip .tileface.ph{display:flex;align-items:center;justify-content:center;background:#fdeef2;color:#e75480;font-size:20px}
 .hchip .tname{font-size:11.5px;line-height:1.25;text-align:center;word-break:break-all}
 .hchip .bdg{margin:0;font-size:10px}
+.hchip.gold{border-color:#ecd28a}
+.hchip.gold:hover{background:#fdf6dd}
+.hchip.gold .tileface.ph{background:#fdf6dd;color:#c99612}
+.hchip .gstars{color:#c99612;font-size:10.5px;font-weight:700;letter-spacing:.5px}
 .fnopill{display:inline-block;background:linear-gradient(135deg,#f78fb0,var(--peach));color:#fff;border-radius:999px;padding:2px 16px 3px;text-decoration:none;box-shadow:var(--shadow);letter-spacing:.04em}
 .fnopill:hover{filter:brightness(1.05)}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,140,160,.28)}
@@ -305,13 +309,11 @@ function home(){
   const graded = HORSES.filter(h=>h.graded_wins.length).slice().sort((a,b)=> (b.birth||b.birth_year).localeCompare(a.birth||a.birth_year));
   const active = HORSES.filter(h=>h.active);
   const clsB = c => c==='オープン' ? 'op' : c==='3勝クラス' ? 'c3' : c==='2勝クラス' ? 'c2' : c==='1勝クラス' ? 'c1' : c==='未出走' ? 'c9' : 'c0';
-  const years = [...new Set(HORSES.map(h=>h.birth_year).filter(Boolean))].sort();
   let firstRace=null, firstHorse='';
   HORSES.forEach(h=>h.races.forEach(r=>{ if(!firstRace || r.date<firstRace.date){ firstRace=r; firstHorse=h.name; } }));
   const dy = new Date().getFullYear()-1994;
   app.innerHTML = `<h1>寺田千代乃氏 所有馬まとめ</h1>
   <p>馬主・寺田千代乃氏の所有馬（現役・引退不問）をまとめた自分用Wiki。全${total}頭のプロフィール・経歴・馬名由来・戦績を収録。データ出典：netkeiba、JRA公式（2026年11月10日時点）。</p>
-  <input class="search" id="homeq" placeholder="🔍 検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
   <div class="cards">
     <div class="card"><div class="n">${total}</div><div class="l">収録頭数</div></div>
     <div class="card"><div class="n">${starts}</div><div class="l">総出走数（収録分）</div></div>
@@ -321,11 +323,11 @@ function home(){
     <div class="card"><div class="n">${dy}年</div><div class="l">馬主登録（1994年）から</div></div>
   </div>
   ${todayBox()}
-  ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,10); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
-  <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><ul class="hlist">${graded.map(h=>`<li>${linkHorse(h)} <span style="color:#e6a817;letter-spacing:1px">${'★'.repeat(h.graded.length)}</span> <span class="small">重賞${h.graded.length}勝：${esc(h.graded_wins.join('、'))}</span></li>`).join('')}</ul>
+  <input class="search" id="homeq" placeholder="🔍 検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
+  <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><div class="hchips">${graded.map(h=>`<a class="hchip gold" href="#/horse/${h.id}">${h.face?faceImg(h,'tileface'):'<span class="tileface ph">★</span>'}<span class="tname">${esc(h.name)}</span><span class="gstars">${'★'.repeat(h.graded.length)} 重賞${h.graded.length}勝</span></a>`).join('')}</div>
   <h2>現役馬</h2><div class="hchips">${active.map(h=>`<a class="hchip" href="#/horse/${h.id}">${h.face?faceImg(h,'tileface'):'<span class="tileface ph">★</span>'}<span class="tname">${esc(h.name)}</span><span class="bdg ${clsB(h.class_label)}">${esc(h.class_label)}</span></a>`).join('')}</div>
   <p class="small"><a href="#/active">現役馬ページで詳しく見る →</a></p>
-  <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/gen/${y}">${y}年生</a>`).join(' ')}</p>
+  ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,5); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
 }
 
