@@ -773,7 +773,6 @@ function jockeyPage(name){
   const hl = [];
   if(firstRide) hl.push(`<li>初騎乗：${esc(firstRide.r.date)} ${linkHorse(firstRide.h)}（${esc(firstRide.r.place)}・${esc(firstRide.r.race)} ${esc(firstRide.r.fin)}着）</li>`);
   if(firstWin) hl.push(`<li>初勝利：${esc(firstWin.r.date)} ${linkHorse(firstWin.h)}（${esc(firstWin.r.place)}・${esc(firstWin.r.race)}）</li>`);
-  if(gradedCombos.length) hl.push(`<li>重賞勝ちコンビ：${gradedCombos.map(({h,g})=>`${esc(g.date)} ${linkHorse(h)}（${esc(g.place)}・${esc(g.race)}${gpillHtml(g.grade)}）`).join('、')}</li>`);
   const winList = arr.filter(x=>x.r.fin==='1').slice().sort((a,b)=> a.r.date<b.r.date?1:-1);
   const topH = hs.slice(0,10), restH = hs.slice(10);
   app.innerHTML = `<h1>${esc(name)}</h1>
