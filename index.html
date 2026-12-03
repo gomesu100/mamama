@@ -183,11 +183,13 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .playtile .ic{font-size:42px;line-height:1.1;background:var(--head);border:1.5px solid var(--line);border-radius:16px;width:78px;height:78px;margin:0 auto 9px;display:flex;align-items:center;justify-content:center}
 .playtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:16.5px}
 .playtile .ds{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
-.hchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.hchip{display:inline-flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 7px;text-decoration:none;color:#a03a5c;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(209,78,126,.06);transition:.15s}
+.hchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
+.hchip{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 4px 8px;text-decoration:none;color:#a03a5c;font-weight:700;box-shadow:0 2px 6px rgba(209,78,126,.06);transition:.15s}
 .hchip:hover{background:var(--head);transform:translateY(-1px)}
-.hchip .faceS{margin-right:3px}
-.hchip .bdg{margin:0 0 0 5px}
+.hchip .tileface{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.hchip .tileface.ph{display:flex;align-items:center;justify-content:center;background:#fdeef2;color:#e75480;font-size:20px}
+.hchip .tname{font-size:11.5px;line-height:1.25;text-align:center;word-break:break-all}
+.hchip .bdg{margin:0;font-size:10px}
 .fnopill{display:inline-block;background:linear-gradient(135deg,#f78fb0,var(--peach));color:#fff;border-radius:999px;padding:2px 16px 3px;text-decoration:none;box-shadow:var(--shadow);letter-spacing:.04em}
 .fnopill:hover{filter:brightness(1.05)}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,140,160,.28)}
@@ -321,7 +323,7 @@ function home(){
   ${todayBox()}
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,10); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><ul class="hlist">${graded.map(h=>`<li>${linkHorse(h)} <span style="color:#e6a817;letter-spacing:1px">${'★'.repeat(h.graded.length)}</span> <span class="small">重賞${h.graded.length}勝：${esc(h.graded_wins.join('、'))}</span></li>`).join('')}</ul>
-  <h2>現役馬</h2><div class="hchips">${active.map(h=>`<a class="hchip" href="#/horse/${h.id}">${faceImg(h)}${esc(h.name)}<span class="bdg ${clsB(h.class_label)}">${esc(h.class_label)}</span></a>`).join('')}</div>
+  <h2>現役馬</h2><div class="hchips">${active.map(h=>`<a class="hchip" href="#/horse/${h.id}">${h.face?faceImg(h,'tileface'):'<span class="tileface ph">★</span>'}<span class="tname">${esc(h.name)}</span><span class="bdg ${clsB(h.class_label)}">${esc(h.class_label)}</span></a>`).join('')}</div>
   <p class="small"><a href="#/active">現役馬ページで詳しく見る →</a></p>
   <h2>世代から探す</h2><p>${years.map(y=>`<a class="tag" href="#/gen/${y}">${y}年生</a>`).join(' ')}</p>
   <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
