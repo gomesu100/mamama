@@ -777,18 +777,18 @@ function jockeyPage(name){
   app.innerHTML = `<h1>${esc(name)}</h1>
   ${statRow([[arr.length+'回','騎乗'],[wins+'勝','勝利'],[(100*wins/arr.length).toFixed(1)+'%','勝率'],[gradedCombos.length+'勝','重賞勝利',1],[hs.length+'頭','騎乗馬']])}
   ${hl.length?`<h2>コンビの記録</h2><ul class="hlist">${hl.join('')}</ul>`:''}
-  ${winList.length?`<h2>勝ち鞍（${winList.length}勝）</h2>
-  <div class="racewrap"><table class="races"><tr><th>日付</th><th>馬名</th><th>競馬場</th><th>レース名</th></tr>
+  ${winList.length?`<h2 class="foldh" onclick="foldT(this)">勝ち鞍（${winList.length}勝） <span class="farr">ひらく ▾</span></h2>
+  <div class="foldbody" style="display:none"><div class="racewrap"><table class="races"><tr><th>日付</th><th>馬名</th><th>競馬場</th><th>レース名</th></tr>
   ${winList.map(x=>{ const gr = GRADED_SET.includes(x.r.grade); return `<tr${gr?' class="goldrow"':''}><td>${esc(x.r.date)}</td><td>${linkHorse(x.h)}</td><td>${esc(x.r.place)}</td><td>${x.r.full?`<a href="#/race/${encodeURIComponent(x.r.rid)}">${esc(x.r.race)}</a>`:esc(x.r.race)}${gr?gpillHtml(x.r.grade):''}</td></tr>`; }).join('')}
-  </table></div>`:''}
+  </table></div></div>`:''}
   <h2 class="foldh" onclick="foldT(this)">騎乗馬（全${hs.length}頭） <span class="farr">ひらく ▾</span></h2>
   <div class="foldbody" style="display:none"><div class="racewrap"><table class="races"><tr><th>馬名</th><th>騎乗回数</th><th>勝ち</th><th>馬生の何割</th><th>代表的な勝ち鞍</th></tr>
   ${hs.map(({h, list})=>{ const pct = h.starts? 100*list.length/h.starts : 0; const rw = repWin(list.filter(r=>r.fin==='1')); return `<tr><td>${linkHorse(h)}</td><td>${list.length}回</td><td>${list.filter(r=>r.fin==='1').length}勝</td><td><span class="sharebar"><i style="width:${pct.toFixed(1)}%"></i></span>${pct.toFixed(1)}%</td><td>${rw?`${esc(rw.date)} ${esc(rw.place)}・${esc(rw.race)}${GRADED_SET.includes(rw.grade)?gpillHtml(rw.grade):''}`:'-'}</td></tr>`; }).join('')}
   </table></div></div>
-  <h2>騎乗レース</h2>
-  <div class="racewrap"><table class="races"><tr><th>日付</th><th>馬名</th><th>レース名</th><th>着順</th></tr>
+  <h2 class="foldh" onclick="foldT(this)">騎乗レース <span class="farr">ひらく ▾</span></h2>
+  <div class="foldbody" style="display:none"><div class="racewrap"><table class="races"><tr><th>日付</th><th>馬名</th><th>レース名</th><th>着順</th></tr>
   ${arr.slice().sort((a,b)=> a.r.date<b.r.date?1:-1).map(x=>`<tr><td>${esc(x.r.date)}</td><td>${linkHorse(x.h)}</td><td>${x.r.full?`<a href="#/race/${encodeURIComponent(x.r.rid)}">${esc(x.r.race)}</a>`:esc(x.r.race)}</td><td><span class="${finCls(x.r.fin)}">${esc(x.r.fin)}</span></td></tr>`).join('')}
-  </table></div>`;
+  </table></div></div>`;
 }
 function togetherPage(){
   const mm = multiMap();
