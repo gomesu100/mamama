@@ -680,6 +680,17 @@ function dupMap(tree){
   Object.keys(m).forEach(k=>{ if(m[k].length<2) delete m[k]; });
   return m;
 }
+function crossPoints(tree){
+  const occ = dupMap(tree);
+  const dupNames = new Set(Object.keys(occ));
+  const out = {};
+  Object.entries(occ).forEach(([n,ks])=>{
+    const covered = k => { for(let i=1;i<k.length;i++){ const a = tree[k.slice(0,i)]; if(a && dupNames.has(a) && a!==n) return true; } return false; };
+    if(ks.every(covered)) return;
+    out[n] = ks;
+  });
+  return out;
+}
 function crossNotation(positions){
   return positions.map(p=>(p[0]==='父'?'S':'M')+p.length).join('×');
 }
@@ -1371,7 +1382,7 @@ function vsPage(arg){
 }
 
 function pedTableHtml(tree){
-  const dups = dupMap(tree);
+  const dups = crossPoints(tree);
   const rows = Array.from({length:32},()=>[]);
   for(let L=1;L<=5;L++){
     const span = 2**(5-L);
@@ -1462,7 +1473,7 @@ function drawMatingCard(S,D){
   const t = foalTreeOf(S, D);
   if(!t) return null;
   const xs = foalCrosses(t);
-  const dups = dupMap(t);
+  const dups = crossPoints(t);
   const base = n => String(n||'').split(/[（(]/)[0];
   const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
   const W=1200, PAD=60, CW=W-2*PAD;
