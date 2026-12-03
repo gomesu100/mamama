@@ -91,6 +91,10 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .vsraces{margin-top:6px;font-size:.82rem;line-height:1.5}
 .vsraces div{padding:1px 4px;border-radius:6px}
 .vsraces div.vsglow{background:#ffedb0;box-shadow:0 0 0 1px #f2c94c inset;font-weight:700}
+.matchbox{border:1.5px solid #f4a7bd;background:#fff5f7;border-radius:12px;padding:10px 14px;margin:12px 0}
+.matchbox .t{font-weight:700;margin-bottom:4px}
+.matchbox ul{margin:0;padding-left:20px}
+.wins div.vsglow{background:#ffedb0;box-shadow:0 0 0 1px #f2c94c inset;font-weight:700;border-radius:6px;padding:1px 4px}
 .gbox .t{font-weight:800;font-size:16px;color:#8a6d00}
 .gbox ul{margin:6px 0 2px;padding-left:18px}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
@@ -1131,7 +1135,9 @@ function vsPage(arg){
     const bNames = new Set((B.races||[]).map(r=>r.race));
     const sharedSpecial = new Set((A.races||[]).map(r=>r.race).filter(n=>bNames.has(n) && !generic(n)));
     const raceList = h => (h.races||[]).length ? `<div class="vsraces" style="display:none">${h.races.map(r=>`<div class="${sharedSpecial.has(r.race)?'vsglow':''}">${esc(r.date)} ${esc(r.place)} ${esc(r.race)}（${esc(r.fin)}着）</div>`).join('')}</div>` : '';
-    const winsList = h => { const w = (h.races||[]).filter(r=>r.fin==='1'); return w.length ? w.map(r=>`${esc(r.date)} ${esc(r.place)}・${esc(r.race)}`).join('<br>') : '―'; };
+    const bWins = new Set((B.races||[]).filter(r=>r.fin==='1').map(r=>r.race));
+    const sharedWinNames = new Set((A.races||[]).filter(r=>r.fin==='1' && bWins.has(r.race) && !generic(r.race)).map(r=>r.race));
+    const winsList = h => { const w = (h.races||[]).filter(r=>r.fin==='1'); return w.length ? `<div class="wins">${w.map(r=>`<div class="${sharedWinNames.has(r.race)?'vsglow':''}">${esc(r.date)} ${esc(r.place)}・${esc(r.race)}</div>`).join('')}</div>` : '―'; };
     const debut = h => { const v = (h.races||[]).filter(r=>!['取','除'].includes(r.fin)); return v.length ? `${esc(v[0].date)} ${esc(v[0].place)}・${esc(v[0].race)}（${esc(v[0].fin)}着）` : '未出走'; };
     const rows = [
       ['名前', h=>`${faceImg(h)}${linkHorse(h)}`, null],
@@ -1152,7 +1158,23 @@ function vsPage(arg){
     ];
     html += `<div class="racewrap"><table class="races vstable"><tr><th></th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr>
     ${rows.map(([k,fn,vf])=>{ const same = vf && vf(A) && vf(B) && vf(A)!=='-' && vf(A)===vf(B); return `<tr><th>${k}</th><td class="${same?'vsame':''}">${fn(A)}</td><td class="${same?'vsame':''}">${fn(B)}</td></tr>`; }).join('')}
-    </table></div>${sharedSpecial.size?`<p class="small">戦績の中で黄色く光っているのは、2頭とも出走したことのある同じ名前のレースです（未勝利・新馬・勝ち上がりクラスは除く）。</p>`:''}`;
+    </table></div>${(sharedSpecial.size||sharedWinNames.size)?`<p class="small">戦績と勝ち鞍の中で黄色く光っているのは、2頭に共通する同じ名前のレースです（未勝利・新馬・勝ち上がりクラスは除く）。</p>`:''}`;
+    const matches = [];
+    [['父',A.sire,B.sire],['母',A.dam,B.dam],['厩舎',A.stable,B.stable],['生産',A.breeder,B.breeder],['性別',A.sex,B.sex],['毛色',A.color,B.color]].forEach(([k,x,y])=>{ if(x && y && x!=='-' && x===y) matches.push(`${k}が同じ：${esc(x)}`); });
+    const pa = String(A.birth||'').split(/[\/-]/), pb = String(B.birth||'').split(/[\/-]/);
+    if(pa.length===3 && pb.length===3){
+      if(pa[0]===pb[0] && pa[1]===pb[1] && pa[2]===pb[2]) matches.push(`誕生日が完全一致：${esc(A.birth)}`);
+      else {
+        if(pa[0]===pb[0]) matches.push(`生まれ年が同じ：${pa[0]}年`);
+        if(pa[1]===pb[1]) matches.push(`誕生月が同じ：${parseInt(pa[1])}月`);
+        if(pa[2]===pb[2]) matches.push(`誕生日（日）が同じ：${parseInt(pa[2])}日`);
+      }
+    }
+    if(sharedSpecial.size) matches.push(`同じ名前のレースに出走：${[...sharedSpecial].slice(0,5).map(esc).join('、')}${sharedSpecial.size>5?` ほか${sharedSpecial.size-5}件`:''}`);
+    if(sharedWinNames.size) matches.push(`同じ名前のレースを勝利：${[...sharedWinNames].map(esc).join('、')}`);
+    const sharedCount = (A.races||[]).filter(r=>(B.races||[]).some(x=>x.rid===r.rid)).length;
+    if(sharedCount) matches.push(`同じレースで対戦：${sharedCount}回（下に詳細）`);
+    html += `<div class="matchbox"><div class="t">✨ 一致点</div>${matches.length?`<ul>${matches.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p class="small">目立った一致点はありませんでした。</p>'}</div>`;
     const shared = (A.races||[]).filter(r=>(B.races||[]).some(x=>x.rid===r.rid));
     if(shared.length) html += `<h2>同じレースで対戦（${shared.length}回）</h2><ul class="hlist">${shared.map(r=>{ const rb = B.races.find(x=>x.rid===r.rid); return `<li>${r.full?`<a href="#/race/${encodeURIComponent(r.rid)}">${esc(r.race)}</a>`:esc(r.race)} <span class="small">${esc(r.date)} ${esc(r.place)}：${esc(A.name)} ${esc(r.fin)}着 ／ ${esc(B.name)} ${esc(rb.fin)}着</span></li>`; }).join('')}</ul>`;
   } else if(A || B){
