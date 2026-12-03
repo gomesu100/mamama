@@ -1109,17 +1109,17 @@ function gensPage(){
 }
 
 function pkHtml(page, side, cur){
-  return `<div class="pk"><input class="search pkIn" data-page="${page}" data-side="${side}" placeholder="馬名を入力すると候補が出ます" value="${cur?esc(cur.name):''}" oninput="pkInput(this)" onfocus="pkInput(this)" onblur="pkBlur(this)"><div class="pkList" style="display:none"></div></div>`;
+  return `<div class="pk"><input class="search pkIn" data-page="${page}" data-side="${side}" placeholder="馬名を入力すると候補が出ます" value="${cur?esc(cur.name):''}" oninput="pkInput(this)" onfocus="pkInput(this)" onblur="pkBlur(this)"><div class="pkList" style="display:none" onmousedown="event.preventDefault()"></div></div>`;
 }
 function pkInput(inp){
   const list = inp.parentElement.querySelector('.pkList');
   const q = inp.value.trim();
   const hits = q ? HORSES.filter(h=>searchHit(horseKeys(h), q)).slice(0,12) : [];
   if(!hits.length){ list.style.display='none'; list.innerHTML=''; return; }
-  list.innerHTML = hits.map(h=>`<button type="button" onmousedown="pkPick(this)" data-id="${h.id}" data-page="${inp.dataset.page}" data-side="${inp.dataset.side}">${faceImg(h)}${esc(h.name)} <span class="small">${esc(h.birth_year)}年生</span></button>`).join('');
+  list.innerHTML = hits.map(h=>`<button type="button" onmousedown="pkPick(this)" onclick="pkPick(this)" data-id="${h.id}" data-page="${inp.dataset.page}" data-side="${inp.dataset.side}">${faceImg(h)}${esc(h.name)} <span class="small">${esc(h.birth_year)}年生</span></button>`).join('');
   list.style.display='block';
 }
-function pkBlur(inp){ setTimeout(()=>{ const l = inp.parentElement.querySelector('.pkList'); if(l) l.style.display='none'; }, 150); }
+function pkBlur(inp){ setTimeout(()=>{ const l = inp.parentElement.querySelector('.pkList'); if(l) l.style.display='none'; }, 300); }
 function pkPick(btn){
   const page = btn.dataset.page, side = btn.dataset.side, id = btn.dataset.id;
   const raw = (location.hash.replace(/^#\//,'').split('/')[1] || '').split('_');
