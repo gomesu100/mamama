@@ -271,7 +271,7 @@ function home(){
   const dy = new Date().getFullYear()-1994;
   app.innerHTML = `<h1>寺田千代乃氏 所有馬まとめ</h1>
   <p>馬主・寺田千代乃氏の所有馬（現役・引退不問）をまとめた自分用Wiki。全${total}頭のプロフィール・経歴・馬名由来・戦績を収録。データ出典：netkeiba、JRA公式（2026年11月10日時点）。</p>
-  <input class="search" id="homeq" placeholder="🔍 横断検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
+  <input class="search" id="homeq" placeholder="🔍 検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
   <div class="cards">
     <div class="card"><div class="n">${total}</div><div class="l">収録頭数</div></div>
     <div class="card"><div class="n">${starts}</div><div class="l">総出走数（収録分）</div></div>
@@ -455,7 +455,7 @@ function goSearch(inp){
   location.hash = v ? '#/search/' + encodeURIComponent(v) : '#/search';
 }
 function searchPage(q0){
-  app.innerHTML = `<h1>横断検索</h1>
+  app.innerHTML = `<h1>検索</h1>
   <p class="small">馬名・騎手・調教師・生産者・レース名・馬名由来をまとめて探せます（ひらがな・ローマ字でも引けます）。</p>
   <input class="search" id="sq" placeholder="キーワードを入力" value="${esc(q0||'')}">
   <div id="sres"></div>`;
