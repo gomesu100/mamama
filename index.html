@@ -349,7 +349,7 @@ function home(){
     <a class="navtile" href="#/owner"><span class="lb">千代乃氏について</span></a>
   </div>
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,5); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
-  <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
+  <h2>番外編</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
 }
 
 function atab(t, btn){
