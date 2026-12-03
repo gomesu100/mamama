@@ -88,6 +88,8 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .vsbox a{font-weight:700;text-decoration:none}
 .vstable td.vsame{background:#ffe3ee}
 .vspill{border:1px solid #f4a7bd;background:#fff5f7;color:#d6336c;border-radius:999px;padding:1px 10px;font-size:.8rem;cursor:pointer;margin-left:6px}
+.imgbtn{border:2px solid #f06595;background:linear-gradient(180deg,#ff8fab,#f06595);color:#fff;border-radius:999px;padding:10px 28px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 8px rgba(240,101,149,.35)}
+.imgbtn:active{transform:translateY(1px)}
 .vsraces{margin-top:6px;font-size:.82rem;line-height:1.5}
 .vsraces div{padding:1px 4px;border-radius:6px}
 .vsraces div.vsglow{background:#ffedb0;box-shadow:0 0 0 1px #f2c94c inset;font-weight:700}
@@ -1283,11 +1285,120 @@ function matingPage(arg){
       const base = n => String(n||'').split(/[（(]/)[0];
       const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
       if(kids.length) html += `<h2>実際にこの組み合わせの馬</h2><ul class="hlist">${kids.map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>`;
+      html += `<p style="text-align:center;margin:22px 0 6px"><button class="imgbtn" onclick="matingImage('${S.id}','${D.id}')">🖼 画像を出力</button></p>`;
     }
   } else if(S || D){
     html += '<p class="small">2頭とも選ぶと、血統表が出ます。</p>';
   }
   app.innerHTML = html;
+}
+
+function rrPath(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function starPath(ctx,x,y,r){ ctx.beginPath(); for(let i=0;i<5;i++){ const a=-Math.PI/2+i*2*Math.PI/5, a2=a+Math.PI/5; const ox=x+r*Math.cos(a), oy=y+r*Math.sin(a), ix=x+r*0.45*Math.cos(a2), iy=y+r*0.45*Math.sin(a2); if(i===0) ctx.moveTo(ox,oy); else ctx.lineTo(ox,oy); ctx.lineTo(ix,iy); } ctx.closePath(); }
+function fitPx(ctx,text,maxW,px,weight){ let s=px; ctx.font=weight+' '+s+'px "M PLUS Rounded 1c",sans-serif'; while(s>10 && ctx.measureText(text).width>maxW){ s-=1; ctx.font=weight+' '+s+'px "M PLUS Rounded 1c",sans-serif'; } return s; }
+function drawMatingCard(S,D){
+  const t = foalTreeOf(S, D);
+  if(!t) return null;
+  const xs = foalCrosses(t);
+  const dups = dupMap(t);
+  const base = n => String(n||'').split(/[（(]/)[0];
+  const kids = HORSES.filter(h=> h.id!==S.id && h.id!==D.id && ((h.sire===S.name && base(h.dam)===D.name) || (h.sire===D.name && base(h.dam)===S.name)));
+  const W=1200, PAD=60, CW=W-2*PAD;
+  const rowH=28, gridH=32*rowH;
+  const crossLines = Math.max(1, xs.length);
+  let H = 170 + 84 + 102 + (56+gridH+48) + (56+crossLines*44) + (kids.length ? 56+kids.length*44 : 0) + 96;
+  const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
+  const ctx = cv.getContext('2d');
+  const bg = ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#ffffff'); bg.addColorStop(1,'#fff0f5');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  let seed=1234567; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=0;i<46;i++){ const x=rnd()*W, y=rnd()*H, r=5+rnd()*9; ctx.fillStyle = i%3 ? 'rgba(251,182,206,.35)' : 'rgba(253,214,228,.55)'; starPath(ctx,x,y,r); ctx.fill(); }
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  let y=36;
+  const band=ctx.createLinearGradient(PAD,0,W-PAD,0); band.addColorStop(0,'#ff8fab'); band.addColorStop(1,'#f06595');
+  ctx.fillStyle=band; rrPath(ctx,PAD,y,CW,108,26); ctx.fill();
+  ctx.fillStyle='#fff';
+  fitPx(ctx,'🧬 架空配合',CW-80,56,800);
+  ctx.fillText('🧬 架空配合', W/2, y+56);
+  y+=108+26;
+  ctx.fillStyle='#c2255c';
+  const nm = S.name+' × '+D.name;
+  fitPx(ctx,nm,CW,64,800);
+  ctx.fillText(nm, W/2, y+40);
+  y+=84;
+  ctx.fillStyle='#8a5a6b'; ctx.font='400 27px "M PLUS Rounded 1c",sans-serif';
+  const info = h=>`★ ${h.name}（${h.birth_year}年生・${h.sex}・${h.starts}戦${h.wins}勝）`;
+  ctx.fillText(info(S), W/2, y+20); y+=42;
+  ctx.fillText(info(D), W/2, y+20); y+=42+18;
+  const secTitle=(txt,yy)=>{ ctx.fillStyle='#f06595'; ctx.fillRect(PAD,yy+6,10,36); ctx.fillStyle='#c2255c'; ctx.textAlign='left'; ctx.font='800 34px "M PLUS Rounded 1c",sans-serif'; ctx.fillText(txt,PAD+24,yy+24); ctx.textAlign='center'; };
+  secTitle('5代血統表', y); y+=56;
+  const colW=CW/5, genPx={1:30,2:26,3:22,4:19,5:17};
+  const gridTop=y;
+  for(let L=1;L<=5;L++){
+    const span=2**(5-L);
+    allPaths(L).forEach((p,idx)=>{
+      const name=t[p];
+      const cx=PAD+(L-1)*colW+3, cy=gridTop+idx*span*rowH+2, cw=colW-6, ch=span*rowH-4;
+      const dup = name && dups[name];
+      ctx.fillStyle = !name ? 'rgba(238,238,238,.55)' : dup ? '#ffc2d9' : (p.endsWith('父') ? '#e6f0fd' : '#fdeef4');
+      rrPath(ctx,cx,cy,cw,ch,8); ctx.fill();
+      if(name){
+        const label = name + (dup?' ★':'');
+        ctx.fillStyle = dup ? '#a4133c' : '#3d3d3d';
+        fitPx(ctx,label,cw-14,genPx[L],dup?800:500);
+        ctx.fillText(label, cx+cw/2, cy+ch/2+1);
+      }
+    });
+  }
+  y=gridTop+gridH+8;
+  ctx.fillStyle='#999'; ctx.font='400 20px "M PLUS Rounded 1c",sans-serif';
+  ctx.fillText('青＝牡、ピンク＝牝。★はこの仔の血統表の中で重複する祖先（クロス）。', W/2, y+12);
+  y+=40;
+  secTitle('クロス', y); y+=56;
+  ctx.textAlign='left';
+  if(xs.length){
+    xs.forEach(x=>{
+      const line=`★ ${x.name} ${x.note}（血量 ${parseFloat(x.blood.toFixed(2))}%）`;
+      ctx.fillStyle='#a4133c'; fitPx(ctx,line,CW-10,29,700);
+      ctx.fillText(line, PAD+6, y+20); y+=44;
+    });
+  } else {
+    ctx.fillStyle='#666'; ctx.font='400 26px "M PLUS Rounded 1c",sans-serif';
+    ctx.fillText('5代血統表の中に重複する祖先はありませんでした。', PAD+6, y+20); y+=44;
+  }
+  if(kids.length){
+    secTitle('実際にこの組み合わせの馬', y); y+=56;
+    ctx.textAlign='left';
+    kids.forEach(h=>{
+      const line=`★ ${h.name}（${h.birth_year}年生・${h.sex}・${h.starts}戦${h.wins}勝）`;
+      ctx.fillStyle='#3d3d3d'; fitPx(ctx,line,CW-10,28,500);
+      ctx.fillText(line, PAD+6, y+20); y+=44;
+    });
+  }
+  ctx.strokeStyle='#f4a7bd'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(PAD,H-78); ctx.lineTo(W-PAD,H-78); ctx.stroke();
+  ctx.fillStyle='#c2255c'; ctx.font='700 26px "M PLUS Rounded 1c",sans-serif'; ctx.textAlign='center';
+  ctx.fillText('★ 千代乃氏所有馬Wiki ★', W/2, H-40);
+  return cv;
+}
+async function matingImage(sid,did){
+  const S=byId[sid], D=byId[did];
+  if(!S||!D) return;
+  try{
+    await Promise.all([
+      document.fonts.load('800 64px "M PLUS Rounded 1c"'),
+      document.fonts.load('800 34px "M PLUS Rounded 1c"'),
+      document.fonts.load('700 29px "M PLUS Rounded 1c"'),
+      document.fonts.load('500 28px "M PLUS Rounded 1c"'),
+      document.fonts.load('400 27px "M PLUS Rounded 1c"')
+    ]);
+    await document.fonts.ready;
+  }catch(e){}
+  const cv=drawMatingCard(S,D);
+  if(!cv) return;
+  const a=document.createElement('a');
+  a.download=`mating-${S.id}_${D.id}.png`;
+  a.href=cv.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 function route(){
