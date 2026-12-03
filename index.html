@@ -185,10 +185,9 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .playtile .ds{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
 .navtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
 @media (max-width:560px){.navtiles{grid-template-columns:repeat(3,1fr)}}
-.navtile{text-decoration:none;text-align:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:13px 4px 10px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;display:block}
+.navtile{text-decoration:none;text-align:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 4px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;display:flex;align-items:center;justify-content:center}
 .navtile:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,140,160,.30)}
-.navtile .ic{font-size:30px;line-height:1.1;background:var(--head);border:1.5px solid var(--line);border-radius:14px;width:56px;height:56px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
-.navtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:13.5px}
+.navtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:15px}
 .hchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
 .hchip{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 4px 8px;text-decoration:none;color:#a03a5c;font-weight:700;box-shadow:0 2px 6px rgba(209,78,126,.06);transition:.15s}
 .hchip:hover{background:var(--head);transform:translateY(-1px)}
@@ -330,16 +329,16 @@ function home(){
   ${todayBox()}
   <input class="search" id="homeq" placeholder="🔍 検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
   <div class="navtiles">
-    <a class="navtile" href="#/active"><span class="ic">🐴</span><span class="lb">現役馬</span></a>
-    <a class="navtile" href="#/graded"><span class="ic">🏆</span><span class="lb">重賞勝ち馬</span></a>
-    <a class="navtile" href="#/index"><span class="ic">📚</span><span class="lb">全馬一覧</span></a>
-    <a class="navtile" href="#/jockeys"><span class="ic">🏇</span><span class="lb">騎手</span></a>
-    <a class="navtile" href="#/trainers"><span class="ic">🎩</span><span class="lb">調教師</span></a>
-    <a class="navtile" href="#/families"><span class="ic">🌸</span><span class="lb">牝系</span></a>
-    <a class="navtile" href="#/feed"><span class="ic">💬</span><span class="lb">近況</span></a>
-    <a class="navtile" href="#/calendar"><span class="ic">📅</span><span class="lb">カレンダー</span></a>
-    <a class="navtile" href="#/chronicle"><span class="ic">📜</span><span class="lb">クロニクル</span></a>
-    <a class="navtile" href="#/owner"><span class="ic">⭐</span><span class="lb">千代乃氏について</span></a>
+    <a class="navtile" href="#/active"><span class="lb">現役馬</span></a>
+    <a class="navtile" href="#/graded"><span class="lb">重賞勝ち馬</span></a>
+    <a class="navtile" href="#/index"><span class="lb">全馬一覧</span></a>
+    <a class="navtile" href="#/jockeys"><span class="lb">騎手</span></a>
+    <a class="navtile" href="#/trainers"><span class="lb">調教師</span></a>
+    <a class="navtile" href="#/families"><span class="lb">牝系</span></a>
+    <a class="navtile" href="#/feed"><span class="lb">近況</span></a>
+    <a class="navtile" href="#/calendar"><span class="lb">カレンダー</span></a>
+    <a class="navtile" href="#/chronicle"><span class="lb">クロニクル</span></a>
+    <a class="navtile" href="#/owner"><span class="lb">千代乃氏について</span></a>
   </div>
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,5); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
