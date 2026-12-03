@@ -588,7 +588,7 @@ function horsePage(id){
   ${h.death_fact?`<div>${esc(h.death_fact)}</div>`:`<div>現況：${esc(statusOf(h))}${h.note_disp && h.note_disp!=='-' && h.note_disp!=='現役' && h.note_disp!==statusOf(h) ? '（'+esc(h.note_disp)+'）' : ''}</div>`}
   ${(h.updates&&h.updates.length)?`<div class="chatrow"><div class="chatface">${h.face?`<img src="${h.face}" alt="">`:'★'}</div><div class="chatbubbles">${h.updates.map(u=>`<div class="bubble">${u.date?`<span class="bd">${esc(u.date)}</span>`:''}${esc(u.text||'')}</div>`).join('')}</div></div>`:''}
   </div>
-  <div class="vsbox"><a href="#/vs/${h.id}_">⚖️ ほかの馬と比べる</a></div>
+  <div class="vsbox"><a href="#/vs/${h.id}_">⚖️ ほかの馬と比べる</a>${(h.sex==='牡'||h.sex==='セン')?`<div class="small" style="margin-top:2px"><a href="#/mating/${h.id}_">🧬 架空配合で父にする</a></div>`:h.sex==='牝'?`<div class="small" style="margin-top:2px"><a href="#/mating/_${h.id}">🧬 架空配合で母にする</a></div>`:''}</div>
   ${h.lead_intro?`<h2 class="foldh" onclick="foldT(this)">誘導馬紹介 <span class="farr">ひらく ▾</span></h2><div class="foldbody" style="display:none"><div class="scrap"><div class="src">${esc(h.lead_intro.course)}の誘導馬（${esc(h.lead_intro.debut)}デビュー）</div>${h.lead_intro.catch?`<p><b>${esc(h.lead_intro.catch)}</b></p>`:''}<p>${esc(h.lead_intro.text)}</p>${h.lead_intro.wins?`<p class="small">主な勝ち鞍・成績等：${esc(h.lead_intro.wins)}</p>`:''}<p class="small">出典：JRA公式・誘導馬紹介ページ</p></div></div>`:''}
   ${(h.career_disp && (h.career_disp.includes('→') || h.career_disp.includes('（馬主'))) ? `<h2 class="foldh" onclick="foldT(this)">経歴 <span class="farr">ひらく ▾</span></h2><div class="foldbody" style="display:none"><p>${esc(h.career_disp)}</p></div>` : ''}
   ${prodHtml}
@@ -1125,7 +1125,7 @@ function vsPage(arg){
   const B = byId[ids[1]] || null;
   const opts = sel => HORSES.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
   let html = `<h1>2頭比較</h1>
-  <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの近況の下にある「⚖️ ほかの馬と比べる」からも来られます。</p>
+  <p class="small">2頭を選ぶと、プロフィールと成績を並べて比べられます。各馬のページの近況の下にある「⚖️ ほかの馬と比べる」からも来られます。<a href="#/mating">🧬 架空配合で遊ぶ</a></p>
   <div class="vsgrid">
     <div><input class="search" placeholder="🔍 馬Aを名前で絞り込み" oninput="vsFilter(this,'A')"><select class="fsel" id="vsSelA" onchange="location.hash='#/vs/'+this.value+'_${B?B.id:''}'"><option value="">― 馬Aを選ぶ ―</option>${opts(A?A.id:'')}</select></div>
     <div><input class="search" placeholder="🔍 馬Bを名前で絞り込み" oninput="vsFilter(this,'B')"><select class="fsel" id="vsSelB" onchange="location.hash='#/vs/${A?A.id:''}_'+this.value"><option value="">― 馬Bを選ぶ ―</option>${opts(B?B.id:'')}</select></div>
@@ -1183,6 +1183,90 @@ function vsPage(arg){
   app.innerHTML = html;
 }
 
+function pedTableHtml(tree){
+  const dups = dupMap(tree);
+  const rows = Array.from({length:32},()=>[]);
+  for(let L=1;L<=5;L++){
+    const span = 2**(5-L);
+    allPaths(L).forEach((p,idx)=>{
+      const name = tree[p];
+      if(name) rows[idx*span].push({L, p, name, span});
+    });
+  }
+  return `<div class="pedwrap"><table class="ped">${rows.map(cells=>`<tr>${cells.sort((a,b)=>a.L-b.L).map(c=>`<td rowspan="${c.span}" class="${c.p.endsWith('父')?'m':'f'}${dups[c.name]?' dup':''}"><a href="#/anc/${encodeURIComponent(c.name)}">${esc(c.name)}</a>${dups[c.name]?' ★':''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function foalTreeOf(S, D){
+  const sp = (EXTRA.ped||{})[S.id], dp = (EXTRA.ped||{})[D.id];
+  if(!sp || !sp.tree || !dp || !dp.tree) return null;
+  const t = { '父': S.name, '母': D.name };
+  Object.entries(sp.tree).forEach(([k,v])=>{ if(k.length<=4) t['父'+k]=v; });
+  Object.entries(dp.tree).forEach(([k,v])=>{ if(k.length<=4) t['母'+k]=v; });
+  return t;
+}
+function foalCrosses(t){
+  const occ = {};
+  Object.entries(t).forEach(([k,v])=>{ if(k!=='父' && k!=='母') (occ[v] ||= []).push(k); });
+  const dups = {};
+  Object.entries(occ).forEach(([n,ks])=>{ if(ks.length>1) dups[n]=ks; });
+  const dupNames = new Set(Object.keys(dups));
+  const out = [];
+  Object.entries(dups).forEach(([n,ks])=>{
+    const covered = k => { for(let i=1;i<k.length;i++){ const a = t[k.slice(0,i)]; if(a && dupNames.has(a) && a!==n) return true; } return false; };
+    if(ks.every(covered)) return;
+    const sd = ks.filter(k=>k[0]==='父').map(k=>k.length).sort((a,b)=>a-b);
+    const dd = ks.filter(k=>k[0]==='母').map(k=>k.length).sort((a,b)=>a-b);
+    const blood = ks.reduce((s,k)=>s+100/(2**k.length), 0);
+    out.push({ name: n, note: [...sd, ...dd].join('×'), blood, ks });
+  });
+  out.sort((a,b)=>b.blood-a.blood || a.name.localeCompare(b.name, 'ja'));
+  return out;
+}
+function matingPool(side){ return HORSES.filter(h=> side==='S' ? (h.sex==='牡' || h.sex==='セン') : h.sex==='牝'); }
+function matingFilter(inp, side){
+  const sel = document.getElementById('mtSel'+side);
+  if(!sel) return;
+  const cur = sel.value;
+  const q = (inp.value||'').trim();
+  const list = matingPool(side).filter(h=>searchHit(horseKeys(h), q));
+  sel.innerHTML = `<option value="">― ${side==='S'?'父':'母'}を選ぶ ―</option>` + list.map(h=>`<option value="${h.id}"${cur===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  if(cur && !list.some(h=>h.id===cur)){ const h=byId[cur]; if(h) sel.innerHTML += `<option value="${h.id}" selected>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`; }
+}
+function matingPage(arg){
+  const ids = (arg||'').split('_').filter(Boolean);
+  const S = byId[ids[0]] || null;
+  const D = byId[ids[1]] || null;
+  const opts = (pool, sel) => pool.map(h=>`<option value="${h.id}"${sel===h.id?' selected':''}>${esc(h.name)}（${esc(h.birth_year)}年生）</option>`).join('');
+  let html = `<h1>架空配合</h1>
+  <p class="small">父と母を選ぶと、「もしこの2頭の仔が生まれたら」の5代血統表とクロスを表示します。実在の配合ではありません、遊びのページです。</p>
+  <div class="vsgrid">
+    <div><input class="search" placeholder="🔍 父を名前で絞り込み" oninput="matingFilter(this,'S')"><select class="fsel" id="mtSelS" onchange="location.hash='#/mating/'+this.value+'_${D?D.id:''}'"><option value="">― 父を選ぶ ―</option>${opts(matingPool('S'), S?S.id:'')}</select></div>
+    <div><input class="search" placeholder="🔍 母を名前で絞り込み" oninput="matingFilter(this,'D')"><select class="fsel" id="mtSelD" onchange="location.hash='#/mating/${S?S.id:''}_'+this.value"><option value="">― 母を選ぶ ―</option>${opts(matingPool('D'), D?D.id:'')}</select></div>
+  </div>`;
+  if(S && !(S.sex==='牡' || S.sex==='セン')) html += `<p class="small">父には牡馬・セン馬を選んでください（${esc(S.name)}は${esc(S.sex)}です）。</p>`;
+  if(D && D.sex!=='牝') html += `<p class="small">母には牝馬を選んでください（${esc(D.name)}は${esc(D.sex)}です）。</p>`;
+  const okS = S && (S.sex==='牡' || S.sex==='セン');
+  const okD = D && D.sex==='牝';
+  if(okS && okD){
+    const intro = (h, role) => `<div>${role}：${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${h.starts}戦${h.wins}勝</span></div>`;
+    html += `<h2>${esc(S.name)} × ${esc(D.name)} の仔（架空）</h2><div class="vsgrid">${intro(S,'父')}${intro(D,'母')}</div>`;
+    const t = foalTreeOf(S, D);
+    if(!t){
+      const lack = [];
+      if(!((EXTRA.ped||{})[S.id]||{}).tree) lack.push(S.name);
+      if(!((EXTRA.ped||{})[D.id]||{}).tree) lack.push(D.name);
+      html += `<p>この馬の血統データがまだありません（${lack.map(esc).join('・')}）。血統表が収録されしだい、架空配合でも使えるようになります。</p>`;
+    } else {
+      html += pedTableHtml(t);
+      html += `<p class="small">青＝牡、ピンク＝牝。★はこの仔の血統表の中で重複する祖先（クロス）。</p>`;
+      const xs = foalCrosses(t);
+      html += `<h2>クロス</h2>` + (xs.length ? `<ul class="xlist">${xs.map(x=>`<li>★ <a href="#/anc/${encodeURIComponent(x.name)}">${esc(x.name)}</a> <span class="small">${esc(x.note)}（血量 ${parseFloat(x.blood.toFixed(2))}%）</span></li>`).join('')}</ul><p class="small">表記はnetkeiba式：仔の血統表での世代数（父方×母方）。別の重複祖先の陰に隠れる祖先は数えません。</p>` : `<p class="small">5代血統表の中に重複する祖先はありませんでした。</p>`);
+    }
+  } else if(S || D){
+    html += '<p class="small">父と母の両方を選ぶと、血統表が出ます。</p>';
+  }
+  app.innerHTML = html;
+}
+
 function route(){
   const hash = location.hash || '#/';
   const parts = hash.replace(/^#\//,'').split('/');
@@ -1192,6 +1276,7 @@ function route(){
   else if(page==='index') indexPage();
   else if(page==='search') searchPage(parts[1] ? decodeURIComponent(parts.slice(1).join('/')) : '');
   else if(page==='vs') vsPage(parts[1] || '');
+  else if(page==='mating') matingPage(parts[1] || '');
   else if(page==='breeder'){ const b=decodeURIComponent(parts.slice(1).join('/')); listPage('生産者 '+b, h=>h.breeder===b, h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・父${esc(h.sire)}・${h.starts}戦${h.wins}勝</span></li>`); }
   else if(page==='horse') horsePage(parts[1]);
   else if(page==='race') racePage(decodeURIComponent(parts.slice(1).join('/')));
