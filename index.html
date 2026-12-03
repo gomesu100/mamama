@@ -183,6 +183,12 @@ h2::before{content:'★';color:#f091b0;font-size:13px;margin-right:5px;vertical-
 .playtile .ic{font-size:42px;line-height:1.1;background:var(--head);border:1.5px solid var(--line);border-radius:16px;width:78px;height:78px;margin:0 auto 9px;display:flex;align-items:center;justify-content:center}
 .playtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:16.5px}
 .playtile .ds{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+.navtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media (max-width:560px){.navtiles{grid-template-columns:repeat(3,1fr)}}
+.navtile{text-decoration:none;text-align:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:13px 4px 10px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;display:block}
+.navtile:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,140,160,.30)}
+.navtile .ic{font-size:30px;line-height:1.1;background:var(--head);border:1.5px solid var(--line);border-radius:14px;width:56px;height:56px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center}
+.navtile .lb{display:block;font-weight:800;color:#a03a5c;font-size:13.5px}
 .hchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
 .hchip{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 4px 8px;text-decoration:none;color:#a03a5c;font-weight:700;box-shadow:0 2px 6px rgba(209,78,126,.06);transition:.15s}
 .hchip:hover{background:var(--head);transform:translateY(-1px)}
@@ -308,7 +314,6 @@ function home(){
   const otherOwnerWins = 46; // 他馬主時代の勝利は全て地方分（経歴データから2026-11-12に検証）
   const graded = HORSES.filter(h=>h.graded_wins.length).slice().sort((a,b)=> (b.birth||b.birth_year).localeCompare(a.birth||a.birth_year));
   const active = HORSES.filter(h=>h.active);
-  const clsB = c => c==='オープン' ? 'op' : c==='3勝クラス' ? 'c3' : c==='2勝クラス' ? 'c2' : c==='1勝クラス' ? 'c1' : c==='未出走' ? 'c9' : 'c0';
   let firstRace=null, firstHorse='';
   HORSES.forEach(h=>h.races.forEach(r=>{ if(!firstRace || r.date<firstRace.date){ firstRace=r; firstHorse=h.name; } }));
   const dy = new Date().getFullYear()-1994;
@@ -324,9 +329,18 @@ function home(){
   </div>
   ${todayBox()}
   <input class="search" id="homeq" placeholder="🔍 検索：馬名・騎手・調教師・生産者・レース名・馬名由来" onkeydown="if(event.key==='Enter') goSearch(this)">
-  <h2>重賞勝ち馬 <a class="small" href="#/graded">― 🏆 殿堂ページへ →</a></h2><div class="hchips">${graded.map(h=>`<a class="hchip gold" href="#/horse/${h.id}">${h.face?faceImg(h,'tileface'):'<span class="tileface ph">★</span>'}<span class="tname">${esc(h.name)}</span><span class="gstars">${'★'.repeat(h.graded.length)} 重賞${h.graded.length}勝</span></a>`).join('')}</div>
-  <h2>現役馬</h2><div class="hchips">${active.map(h=>`<a class="hchip" href="#/horse/${h.id}">${h.face?faceImg(h,'tileface'):'<span class="tileface ph">★</span>'}<span class="tname">${esc(h.name)}</span><span class="bdg ${clsB(h.class_label)}">${esc(h.class_label)}</span></a>`).join('')}</div>
-  <p class="small"><a href="#/active">現役馬ページで詳しく見る →</a></p>
+  <div class="navtiles">
+    <a class="navtile" href="#/active"><span class="ic">🐴</span><span class="lb">現役馬</span></a>
+    <a class="navtile" href="#/graded"><span class="ic">🏆</span><span class="lb">重賞勝ち馬</span></a>
+    <a class="navtile" href="#/index"><span class="ic">📚</span><span class="lb">全馬一覧</span></a>
+    <a class="navtile" href="#/jockeys"><span class="ic">🏇</span><span class="lb">騎手</span></a>
+    <a class="navtile" href="#/trainers"><span class="ic">🎩</span><span class="lb">調教師</span></a>
+    <a class="navtile" href="#/families"><span class="ic">🌸</span><span class="lb">牝系</span></a>
+    <a class="navtile" href="#/feed"><span class="ic">💬</span><span class="lb">近況</span></a>
+    <a class="navtile" href="#/calendar"><span class="ic">📅</span><span class="lb">カレンダー</span></a>
+    <a class="navtile" href="#/chronicle"><span class="ic">📜</span><span class="lb">クロニクル</span></a>
+    <a class="navtile" href="#/owner"><span class="ic">⭐</span><span class="lb">千代乃氏について</span></a>
+  </div>
   ${(()=>{ const feed = HORSES.flatMap(h=>(h.updates||[]).filter(u=>u.date).map(u=>({h, u}))).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||'')).slice(0,5); return feed.length?`<h2>最近の動き</h2><ul class="hlist">${feed.map(({h,u})=>`<li><span class="small">${esc(u.date||'')}</span> ${linkHorse(h)} <span class="small">${esc(u.text||'')}</span></li>`).join('')}</ul><p class="small"><a href="#/feed">近況をすべて見る</a></p>`:''; })()}
   <h2>🎮 遊び場</h2><div class="playtiles"><a class="playtile" href="#/vs"><span class="ic">⚖️</span><span class="lb">2頭比較</span><span class="ds">2頭を並べて見比べる</span></a><a class="playtile" href="#/mating"><span class="ic">🧬</span><span class="lb">架空配合</span><span class="ds">夢の組み合わせの血統表</span></a></div>`;
 }
