@@ -53,6 +53,13 @@ table.infobox{border:2px solid var(--line);background:#fff;border-collapse:separ
 table.infobox th{background:var(--head);text-align:left;padding:6px 9px;width:88px;vertical-align:top;color:#8a4a5e}
 table.infobox td{padding:6px 9px;border-top:1px solid #f7e3ea}
 table.infobox caption{font-weight:800;font-size:17px;padding:8px 6px;background-color:#fff;background-image:radial-gradient(circle,#f4a7bd 1.9px,transparent 2px),radial-gradient(circle,#fbd9e2 1.3px,transparent 1.4px);background-size:34px 34px,22px 22px;background-position:0 0,9px 7px;color:#a03a5c}
+table.infobox.goldframe{border:2px solid #d9a92c;background:linear-gradient(165deg,#fffdf4 0%,#fff 55%);box-shadow:0 0 0 2px #fdf6dd,0 0 0 4.5px #d9a92c,0 6px 18px rgba(169,116,0,.20)}
+table.infobox.goldframe th{background:linear-gradient(135deg,#fdf3c4,#fbeec0);color:#8a6d00}
+table.infobox.goldframe td{border-top:1px solid #f0dc9a}
+h1.goldname{border-bottom:3px solid #dfa914}
+h1.goldname::before{color:#d9a92c}
+h1 .gname{color:#a87400}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){h1 .gname{background:linear-gradient(115deg,#a87400 0%,#d9a92c 35%,#8a6d00 55%,#e9bc45 75%,#a87400 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
 .scrap{border:1.5px solid var(--line);border-left:6px solid var(--peach);background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:10px 14px;margin:10px 0}
 .scrap .src{font-size:12.5px;color:var(--sub)}
 .scrap p{margin:4px 0}
@@ -624,9 +631,9 @@ function horsePage(id){
   const row=(k,v)=> v && v!=='-' ? `<tr><th>${k}</th><td>${v}</td></tr>` : '';
   const enName = EXTRA.en[h.id] || '', hkName = EXTRA.hk[h.id] || '';
   const nameSub = enName ? `<div class="namesub"><span class="enname">${esc(enName)}</span></div>` : '';
-  app.innerHTML = `<h1>${faceImg(h,'faceL')}${esc(h.name)}</h1>
+  app.innerHTML = `<h1${h.graded && h.graded.length?' class="goldname"':''}>${faceImg(h,'faceL')}${h.graded && h.graded.length?`<span class="gname">${esc(h.name)}</span>`:esc(h.name)}</h1>
   ${nameSub}
-  <table class="infobox">
+  <table class="infobox${h.graded && h.graded.length?' goldframe':''}">
     <tr><th>性別</th><td>${esc(dash(h.sex))}</td></tr>
     <tr><th>生年月日</th><td>${esc(dash(h.birth))}</td></tr>
     <tr><th>毛色</th><td>${esc(dash(h.color))}</td></tr>
