@@ -53,13 +53,6 @@ table.infobox{border:2px solid var(--line);background:#fff;border-collapse:separ
 table.infobox th{background:var(--head);text-align:left;padding:6px 9px;width:88px;vertical-align:top;color:#8a4a5e}
 table.infobox td{padding:6px 9px;border-top:1px solid #f7e3ea}
 table.infobox caption{font-weight:800;font-size:17px;padding:8px 6px;background-color:#fff;background-image:radial-gradient(circle,#f4a7bd 1.9px,transparent 2px),radial-gradient(circle,#fbd9e2 1.3px,transparent 1.4px);background-size:34px 34px,22px 22px;background-position:0 0,9px 7px;color:#a03a5c}
-table.infobox.goldframe{border:2px solid #d9a92c;background:linear-gradient(165deg,#fffdf4 0%,#fff 55%);box-shadow:0 0 0 2px #fdf6dd,0 0 0 4.5px #d9a92c,0 6px 18px rgba(169,116,0,.20)}
-table.infobox.goldframe th{background:linear-gradient(135deg,#fdf3c4,#fbeec0);color:#8a6d00}
-table.infobox.goldframe td{border-top:1px solid #f0dc9a}
-h1.goldname{border-bottom:3px solid #dfa914}
-h1.goldname::before{color:#d9a92c}
-h1 .gname{color:#a87400}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){h1 .gname{background:linear-gradient(115deg,#a87400 0%,#d9a92c 35%,#8a6d00 55%,#e9bc45 75%,#a87400 100%);-webkit-background-clip:text;background-clip:text;color:transparent}}
 .scrap{border:1.5px solid var(--line);border-left:6px solid var(--peach);background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:10px 14px;margin:10px 0}
 .scrap .src{font-size:12.5px;color:var(--sub)}
 .scrap p{margin:4px 0}
@@ -90,7 +83,7 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .bubble .bd{display:block;font-size:.78rem;color:#a03a5c;font-weight:700}
 .todaybox{border:2px solid #ecc65d;background:linear-gradient(135deg,#fff8e1,#fff);border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .todaybox .t{font-weight:800;color:#96700a;margin-bottom:2px}
-.gbox{border:2px solid #eec95c;background:linear-gradient(135deg,#fff9e0,#fdeef2);border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.gbox{border:2px solid #d9a92c;background:linear-gradient(135deg,#fffdf4 0%,#fff9e0 55%,#fdf3c4 100%);border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:0 0 0 2px #fdf6dd,0 0 0 4.5px #d9a92c,0 6px 18px rgba(169,116,0,.20)}
 .vsbox{border:1.5px solid #f4a7bd;background:#fff;border-radius:12px;padding:9px 12px;margin:10px 0;text-align:center}
 .vsbox a{font-weight:700;text-decoration:none}
 .vstable td.vsame{background:#ffe3ee}
@@ -110,7 +103,7 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .pkList button{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #fdeef2;padding:8px 10px;cursor:pointer;font-size:.95rem;color:inherit;font-family:inherit}
 .pkList button:last-child{border-bottom:none}
 .pkList button:hover{background:#fff5f7}
-.gbox .t{font-weight:800;font-size:16px;color:#8a6d00}
+.gbox .t{font-weight:800;font-size:16px;color:#8a6d00;background:linear-gradient(115deg,#fdf3c4 0%,#f3d67b 40%,#eec95c 65%,#fdf3c4 100%);border:1px solid #dfa914;border-radius:8px;padding:5px 12px;margin:0 0 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
 .gbox ul{margin:6px 0 2px;padding-left:18px}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
 .sharebar i{display:block;height:100%;background:linear-gradient(90deg,#f4a7bd,#e86a92);border-radius:99px}
@@ -631,9 +624,9 @@ function horsePage(id){
   const row=(k,v)=> v && v!=='-' ? `<tr><th>${k}</th><td>${v}</td></tr>` : '';
   const enName = EXTRA.en[h.id] || '', hkName = EXTRA.hk[h.id] || '';
   const nameSub = enName ? `<div class="namesub"><span class="enname">${esc(enName)}</span></div>` : '';
-  app.innerHTML = `<h1${h.graded && h.graded.length?' class="goldname"':''}>${faceImg(h,'faceL')}${h.graded && h.graded.length?`<span class="gname">${esc(h.name)}</span>`:esc(h.name)}</h1>
+  app.innerHTML = `<h1>${faceImg(h,'faceL')}${esc(h.name)}</h1>
   ${nameSub}
-  <table class="infobox${h.graded && h.graded.length?' goldframe':''}">
+  <table class="infobox">
     <tr><th>性別</th><td>${esc(dash(h.sex))}</td></tr>
     <tr><th>生年月日</th><td>${esc(dash(h.birth))}</td></tr>
     <tr><th>毛色</th><td>${esc(dash(h.color))}</td></tr>
