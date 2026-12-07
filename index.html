@@ -81,6 +81,8 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .bubble{position:relative;background:#fff;border:1.5px solid #f4a7bd;border-radius:14px;padding:7px 11px;line-height:1.55}
 .bubble::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;background:#fff;border-left:1.5px solid #f4a7bd;border-bottom:1.5px solid #f4a7bd;transform:rotate(45deg)}
 .bubble .bd{display:block;font-size:.78rem;color:#a03a5c;font-weight:700}
+.morebubbles{display:flex;flex-direction:column;gap:6px}
+.morebtn{align-self:flex-start;background:#fff;border:1.5px solid #f4a7bd;color:#a03a5c;border-radius:999px;padding:3px 12px;font-size:.8rem;cursor:pointer}
 .todaybox{border:2px solid #ecc65d;background:linear-gradient(135deg,#fff8e1,#fff);border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:var(--shadow)}
 .todaybox .t{font-weight:800;color:#96700a;margin-bottom:2px}
 .gbox{border:2px solid #d9a92c;background:linear-gradient(135deg,#fffdf4 0%,#fff9e0 55%,#fdf3c4 100%);border-radius:12px;padding:12px 16px;margin:12px 0;box-shadow:0 0 0 2px #fdf6dd,0 0 0 4.5px #d9a92c,0 6px 18px rgba(169,116,0,.20)}
@@ -455,6 +457,14 @@ function foldT(h){
   b.style.display = open ? '' : 'none';
   const a = h.querySelector('.farr'); if (a) a.textContent = open ? 'とじる ▴' : 'ひらく ▾';
 }
+function moreBubbles(btn){
+  let b = btn.nextElementSibling;
+  while (b && !b.classList.contains('morebubbles')) b = b.nextElementSibling;
+  if (!b) return;
+  const open = b.style.display==='none';
+  b.style.display = open ? 'flex' : 'none';
+  btn.textContent = open ? '▴ とじる' : btn.dataset.label;
+}
 function foldY(tr){
   const y = tr.dataset.yh;
   const rows = tr.closest('table').querySelectorAll(`tr[data-y="${y}"]`);
@@ -648,7 +658,7 @@ function horsePage(id){
   <div class="nowbox"><div class="t">近況</div>
   ${h.last_race?`<div>最終出走：${esc(h.last_race.date)} ${esc(h.last_race.place)} ${esc(h.last_race.race)}（${esc(h.last_race.fin)}着）</div>`:`<div>${h.races.length?'出走記録なし':'未出走'}</div>`}
   ${h.death_fact?`<div>${esc(h.death_fact)}</div>`:`<div>現況：${esc(statusOf(h))}${h.note_disp && h.note_disp!=='-' && h.note_disp!=='現役' && h.note_disp!==statusOf(h) ? '（'+esc(h.note_disp)+'）' : ''}</div>`}
-  ${(h.updates&&h.updates.length)?`<div class="chatrow"><div class="chatface">${h.face?`<img src="${h.face}" alt="">`:'★'}</div><div class="chatbubbles">${h.updates.map(u=>`<div class="bubble">${u.date?`<span class="bd">${esc(u.date)}</span>`:''}${esc(u.text||'')}</div>`).join('')}</div></div>`:''}
+  ${(h.updates&&h.updates.length)?`<div class="chatrow"><div class="chatface">${h.face?`<img src="${h.face}" alt="">`:'★'}</div><div class="chatbubbles">${h.updates.slice(0,3).map(u=>`<div class="bubble">${u.date?`<span class="bd">${esc(u.date)}</span>`:''}${esc(u.text||'')}</div>`).join('')}${h.updates.length>3?`<button type=\"button\" class=\"morebtn\" data-label=\"▾ 過去の近況（あと${h.updates.length-3}件）\" onclick=\"moreBubbles(this)\">▾ 過去の近況（あと${h.updates.length-3}件）</button><div class=\"morebubbles\" style=\"display:none\">${h.updates.slice(3).map(u=>`<div class="bubble">${u.date?`<span class="bd">${esc(u.date)}</span>`:''}${esc(u.text||'')}</div>`).join('')}</div>`:''}</div></div>`:''}
   </div>
   <div class="vsbox"><a href="#/vs/${h.id}_">⚖️ ほかの馬と比べる</a><div class="small" style="margin-top:2px">🧬 架空配合：<a href="#/mating/${h.id}_">1頭目にする</a>／<a href="#/mating/_${h.id}">2頭目にする</a></div></div>
   ${h.lead_intro?`<h2 class="foldh" onclick="foldT(this)">誘導馬紹介 <span class="farr">ひらく ▾</span></h2><div class="foldbody" style="display:none"><div class="scrap"><div class="src">${esc(h.lead_intro.course)}の誘導馬（${esc(h.lead_intro.debut)}デビュー）</div>${h.lead_intro.catch?`<p><b>${esc(h.lead_intro.catch)}</b></p>`:''}<p>${esc(h.lead_intro.text)}</p>${h.lead_intro.wins?`<p class="small">主な勝ち鞍・成績等：${esc(h.lead_intro.wins)}</p>`:''}<p class="small">出典：JRA公式・誘導馬紹介ページ</p></div></div>`:''}
