@@ -642,7 +642,7 @@ function horsePage(id){
     <tr><th>毛色</th><td>${esc(dash(h.color))}</td></tr>
     ${row('馬名由来', esc(dash(h.origin)) + ((h.themes||[]).length ? ' ' + h.themes.map(k=>{const t=THEME_MAP[k]; return t?`<a class="tbadge pink" href="#/theme/${k}">${t.icon} ${esc(t.label)}</a>`:'';}).join(' ') : ''))}
     ${hkName?`<tr><th>香港名</th><td>${esc(hkName)}</td></tr>`:''}
-    <tr><th>厩舎</th><td><a href="#/trainer/${encodeURIComponent(h.stable)}">${esc(dash(h.stable))}</a></td></tr>
+    <tr><th>厩舎</th><td>${(()=>{const k=trainerKeyOf(h); return k?`<a href="#/trainer/${encodeURIComponent(k)}">${esc(dash(h.stable))}</a>`:esc(dash(h.stable));})()}</td></tr>
     <tr><th>父</th><td><a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a></td></tr>
     <tr><th>母</th><td><a href="#/dam/${encodeURIComponent(damName(h.dam))}">${esc(dash(h.dam))}</a></td></tr>
     <tr><th>牝系</th><td><a href="#/family/${encodeURIComponent(h.fno)}">${esc(dash(h.fno))}</a></td></tr>
@@ -786,6 +786,16 @@ function stablesOf(h){
     else if(s && s !== '-') push(s);
   }
   return out;
+}
+function trainerKeyOf(h){
+  // 馬ページの厩舎欄（例「昆貢(栗東)」「坂本和也(兵庫)」）から調教師ページのキー（例「栗東・昆貢」「園田・坂本和也」）を引く
+  const s = (h.stable || '').trim();
+  if(!s || s === '-') return null;
+  const name = s.split('(')[0].trim();
+  const hit = stablesOf(h).find(t => t.split('・').slice(1).join('・') === name);
+  if(hit) return hit;
+  const m = s.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+  return m ? m[2] + '・' + m[1].trim() : s;
 }
 function trainersPage(){
   const groups = {}; HORSES.forEach(h=>{ stablesOf(h).forEach(t=>{ (groups[t] ||= []).push(h); }); });
