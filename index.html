@@ -109,6 +109,7 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .gbox ul{margin:6px 0 2px;padding-left:18px}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
 .sharebar i{display:block;height:100%;background:linear-gradient(90deg,#f4a7bd,#e86a92);border-radius:99px}
+.affbadge{display:inline-block;font-size:10.5px;font-weight:700;color:#a03a5c;background:#fdeef2;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:5px;vertical-align:1px;white-space:nowrap}
 .togpill{display:inline-block;font-size:10.5px;font-weight:700;color:#a03a5c;background:#fdeef2;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px;text-decoration:none}
 .fampill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px;text-decoration:none;border:1px solid}
 .fampill.toshio{color:#7a4d12;background:#fdf3d8;border-color:#e3c878}
@@ -371,7 +372,7 @@ function activePage(){
   <div class="acards">${list.map(h=>`<div class="acard" data-st="${h.stable_status==='放牧'?'out':(h.stable_status==='在厩'||h.stable_status==='地方在厩')?'in':''}">
     <div>${faceImg(h)}${linkHorse(h)}</div>
     <div style="margin-top:6px">${h.class_label==='オープン'?`<span class="bdg op">OP オープン</span>`:`<span class="bdg ${cls(h.class_label)}">${esc(h.class_label)}</span>`}${h.stable_status==='放牧'?`<span class="bdg houmoku">放牧中</span>`:h.stable_status==='在厩'?`<span class="bdg zaikyu">在厩</span>`:h.stable_status==='地方在厩'?`<span class="bdg zaikyu">地方在厩</span>`:''}${h.graded_wins.length?`<span class="bdg gold">★重賞勝ち</span>`:''}</div>
-    <div class="meta">${esc(h.birth_year)}年生・${esc(h.sex)}・${esc(h.stable)}<br>父 ${esc(h.sire)}<br>${h.starts}戦${h.wins}勝${h.last_race?`<br>前走 ${esc(h.last_race.date)} ${esc(h.last_race.race)}（${esc(h.last_race.fin)}着）`:'<br>未出走'}</div>
+    <div class="meta">${esc(h.birth_year)}年生・${esc(h.sex)}・${stableLabel(h)}<br>父 ${esc(h.sire)}<br>${h.starts}戦${h.wins}勝${h.last_race?`<br>前走 ${esc(h.last_race.date)} ${esc(h.last_race.race)}（${esc(h.last_race.fin)}着）`:'<br>未出走'}</div>
   </div>`).join('')}</div>`;
 }
 
@@ -546,11 +547,11 @@ function searchPage(q0){
     if(!q){ box.innerHTML = '<p class="small">キーワードを入れると、種類別に結果が出ます。</p>'; return; }
     const parts = [];
     const hs = HORSES.filter(h=>searchHit(horseKeysX(h), q));
-    if(hs.length) parts.push(`<h2>馬（${hs.length}頭）</h2><ul class="hlist">${hs.slice(0,80).map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>${hs.length>80?'<p class="small">※80頭まで表示しています。キーワードを絞ってください。</p>':''}`);
+    if(hs.length) parts.push(`<h2>馬（${hs.length}頭）</h2><ul class="hlist">${hs.slice(0,80).map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・${esc(h.sex)}・父${esc(h.sire)}・${stableLabel(h)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>${hs.length>80?'<p class="small">※80頭まで表示しています。キーワードを絞ってください。</p>':''}`);
     const js = Object.keys(jockeyMap()).filter(n=>strHit(n, q)).sort();
     if(js.length) parts.push(`<h2>騎手（${js.length}人）</h2><ul class="hlist">${js.map(n=>`<li><a href="#/jockey/${encodeURIComponent(n)}">${esc(n)}</a> <span class="small">騎乗${jockeyMap()[n].length}回・${jockeyMap()[n].filter(x=>x.r.fin==='1').length}勝</span></li>`).join('')}</ul>`);
     const tset = new Set(); HORSES.forEach(h=>stablesOf(h).forEach(t=>{ if(strHit(t, q)) tset.add(t); }));
-    if(tset.size) parts.push(`<h2>調教師（${tset.size}人）</h2><ul class="hlist">${[...tset].sort().map(t=>`<li><a href="#/trainer/${encodeURIComponent(t)}">${esc(t)}</a> <span class="small">所属${HORSES.filter(h=>stablesOf(h).includes(t)).length}頭</span></li>`).join('')}</ul>`);
+    if(tset.size) parts.push(`<h2>調教師（${tset.size}人）</h2><ul class="hlist">${[...tset].sort().map(t=>`<li>${trainerLink(t)} <span class="small">所属${HORSES.filter(h=>stablesOf(h).includes(t)).length}頭</span></li>`).join('')}</ul>`);
     const bset = new Set(); HORSES.forEach(h=>{ if(h.breeder && h.breeder!=='-' && strHit(h.breeder, q)) bset.add(h.breeder); });
     if(bset.size) parts.push(`<h2>生産者（${bset.size}件）</h2><ul class="hlist">${[...bset].sort().map(b=>`<li><a href="#/breeder/${encodeURIComponent(b)}">${esc(b)}</a> <span class="small">生産${HORSES.filter(h=>h.breeder===b).length}頭</span></li>`).join('')}</ul>`);
     const metas = Object.entries(EXTRA.meta||{}).filter(([rid,m])=>strHit(m.race, q)).map(([rid,m])=>({rid, m})).sort((a,b)=> a.m.date<b.m.date?1:-1);
@@ -582,7 +583,7 @@ function indexPage(filterYear){
     <div class="frow"><span class="fl">クラス</span>${chip('feat','graded','★重賞勝ち')}${chip('feat','オープン','オープン')}${chip('feat','3勝クラス','3勝クラス')}${chip('feat','2勝クラス','2勝クラス')}${chip('feat','1勝クラス','1勝クラス')}${chip('feat','未勝利','未勝利')}${chip('feat','未出走','未出走')}${chip('feat','地方（園田）','地方')}</div>
     <div class="frow"><span class="fl">勝った競馬場</span>${winPlaces.map(p=>chip('place',p,p)).join('')}</div>
     <div class="frow"><span class="fl">世代</span><select id="fyear" class="fsel" onchange="fselect('year', this.value)"><option value="">すべての世代</option>${yearOpts.map(y=>`<option value="${y}"${IDX_F.year===y?' selected':''}>${y}年生</option>`).join('')}</select></div>
-    <div class="frow"><span class="fl">厩舎</span><select id="fstable" class="fsel" onchange="fselect('stable', this.value)"><option value="">すべての厩舎</option>${stableOpts.map(t=>`<option value="${esc(t)}"${IDX_F.stable===t?' selected':''}>${esc(t)}（${stableCounts[t]}頭）</option>`).join('')}</select></div>
+    <div class="frow"><span class="fl">厩舎</span><select id="fstable" class="fsel" onchange="fselect('stable', this.value)"><option value="">すべての厩舎</option>${stableOpts.map(t=>`<option value="${esc(t)}"${IDX_F.stable===t?' selected':''}>${esc(trainerParts(t).name)}${trainerParts(t).aff?`（${esc(trainerParts(t).aff)}）`:''}（${stableCounts[t]}頭）</option>`).join('')}</select></div>
     </div>
   </div>
   <div id="list"></div>`;
@@ -594,7 +595,7 @@ function indexPage(filterYear){
     list.forEach(h=>{ (groups[h.birth_year||'不明'] ||= []).push(h); });
     document.getElementById('list').innerHTML = Object.keys(groups).sort().reverse().map(y=>
       `<h2>${esc(y)}年生（${groups[y].length}頭）</h2><ul class="hlist">` +
-      groups[y].map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('') + `</ul>`).join('');
+      groups[y].map(h=>`<li>${faceImg(h)}${linkHorse(h)} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${stableLabel(h)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('') + `</ul>`).join('');
   };
   window._drawIndex = draw;
   draw('');
@@ -642,7 +643,7 @@ function horsePage(id){
     <tr><th>毛色</th><td>${esc(dash(h.color))}</td></tr>
     ${row('馬名由来', esc(dash(h.origin)) + ((h.themes||[]).length ? ' ' + h.themes.map(k=>{const t=THEME_MAP[k]; return t?`<a class="tbadge pink" href="#/theme/${k}">${t.icon} ${esc(t.label)}</a>`:'';}).join(' ') : ''))}
     ${hkName?`<tr><th>香港名</th><td>${esc(hkName)}</td></tr>`:''}
-    <tr><th>厩舎</th><td>${(()=>{const k=trainerKeyOf(h); return k?`<a href="#/trainer/${encodeURIComponent(k)}">${esc(dash(h.stable))}</a>`:esc(dash(h.stable));})()}</td></tr>
+    <tr><th>厩舎</th><td>${stableLinkLabel(h)}</td></tr>
     <tr><th>父</th><td><a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a></td></tr>
     <tr><th>母</th><td><a href="#/dam/${encodeURIComponent(damName(h.dam))}">${esc(dash(h.dam))}</a></td></tr>
     <tr><th>牝系</th><td><a href="#/family/${encodeURIComponent(h.fno)}">${esc(dash(h.fno))}</a></td></tr>
@@ -797,12 +798,41 @@ function trainerKeyOf(h){
   const m = s.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
   return m ? m[2] + '・' + m[1].trim() : s;
 }
+function trainerParts(t){
+  // キー「所属・名前」を表示用に分ける。所属がなければ名前のみ
+  const i = String(t||'').indexOf('・');
+  if(i < 0) return {aff:'', name:String(t||'')};
+  return {aff:String(t).slice(0,i), name:String(t).slice(i+1)};
+}
+function trainerLabel(t){
+  const {aff, name} = trainerParts(t);
+  return esc(name) + (aff ? `<span class="affbadge">${esc(aff)}</span>` : '');
+}
+function trainerLink(t){
+  const {name} = trainerParts(t);
+  const {aff} = trainerParts(t);
+  return `<a href="#/trainer/${encodeURIComponent(t)}">${esc(name)}</a>` + (aff ? `<span class="affbadge">${esc(aff)}</span>` : '');
+}
+function stableLabel(h){
+  // 馬の厩舎欄（例「昆貢(栗東)」）を名前＋所属バッジで表示。所属は調教師ページのキー側に合わせる
+  const s = (h.stable || '').trim();
+  if(!s || s === '-') return esc(dash(h.stable));
+  const k = trainerKeyOf(h);
+  if(k) return trainerLabel(k);
+  return esc(s.split('(')[0].trim());
+}
+function stableLinkLabel(h){
+  const s = (h.stable || '').trim();
+  if(!s || s === '-') return esc(dash(h.stable));
+  const k = trainerKeyOf(h);
+  return k ? trainerLink(k) : esc(s.split('(')[0].trim());
+}
 function trainersPage(){
   const groups = {}; HORSES.forEach(h=>{ stablesOf(h).forEach(t=>{ (groups[t] ||= []).push(h); }); });
   const rows = Object.entries(groups).map(([t,hs])=>({t, hs, s: famStats(hs)})).sort((a,b)=> b.hs.length-a.hs.length || b.s.wn-a.s.wn);
   app.innerHTML = `<h1>調教師</h1><p class="small">転厩した馬は、所属したすべての調教師のところに載せています（頭数はのべ）。成績は所属馬の通算の合計です。</p>
   <div class="racewrap"><table class="races"><tr><th>調教師</th><th>所属馬</th><th>通算出走</th><th>勝利</th><th>勝率</th><th>重賞勝ち馬</th></tr>
-  ${rows.map(({t, hs, s})=>`<tr><td><a href="#/trainer/${encodeURIComponent(t)}">${esc(t)}</a></td><td>${hs.length}頭</td><td>${s.st}戦</td><td>${s.wn}勝</td><td>${s.rate}%</td><td>${s.gr}頭</td></tr>`).join('')}
+  ${rows.map(({t, hs, s})=>`<tr><td>${trainerLink(t)}</td><td>${hs.length}頭</td><td>${s.st}戦</td><td>${s.wn}勝</td><td>${s.rate}%</td><td>${s.gr}頭</td></tr>`).join('')}
   </table></div>`;
 }
 
@@ -939,7 +969,7 @@ function gradedPage(){
     ${(EXTRA.en||{})[h.id]?`<div class="en">✦ ${esc((EXTRA.en||{})[h.id])} ✦</div>`:''}
     <div class="stars">${'★'.repeat(h.graded.length)}</div>
     <div class="cntrow"><span class="cnt">重賞${h.graded.length}勝</span></div>
-    <div class="meta">${esc(h.birth_year)}年生・${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}厩舎<br>通算${h.starts}戦${h.wins}勝${h.prize?`・賞金${esc(h.prize)}`:''}</div>
+    <div class="meta">${esc(h.birth_year)}年生・${esc(h.sex)}・父${esc(h.sire)}・${stableLabel(h)}厩舎<br>通算${h.starts}戦${h.wins}勝${h.prize?`・賞金${esc(h.prize)}`:''}</div>
     ${h.graded.map(g=>`<div class="trow">${gpill(g.grade)}<span>${esc(g.date)} ${esc(g.place)} ${g.full?`<a href="#/race/${encodeURIComponent(g.rid)}"><b>${esc(g.race)}</b></a>`:`<b>${esc(g.race)}</b>`} <span class="small">${esc(g.surf)}${esc(g.dist)}${g.jockey?`・${esc(g.jockey)}騎手`:''}</span>${g.rec?' <span class="bdg gold">⏱ レコード</span>':''}${(EXTRA.videos||{})[g.rid]?` <a class="vidpill" href="${esc((EXTRA.videos||{})[g.rid])}" target="_blank" rel="noopener" title="レース映像を見る">🎥</a>`:''}</span></div>`).join('')}
   </div>`).join('')}</div>
   <p class="small">※重賞はグレード競走（G・Jpn）のみ。リステッドは含みません。</p>`;
@@ -1037,7 +1067,7 @@ function trainerPage(name){
   if(topWinH && topWinH.wins) thl.push(`<li>所属馬の最多勝：${linkHorse(topWinH)}（${topWinH.wins}勝）</li>`);
   if(oldestH) thl.push(`<li>所属馬で最も生年が古い馬：${linkHorse(oldestH)}（${esc(oldestH.birth_year)}年生）</li>`);
   if(newestH && newestH!==oldestH) thl.push(`<li>所属馬で最も生年が新しい馬：${linkHorse(newestH)}（${esc(newestH.birth_year)}年生）</li>`);
-  app.innerHTML = `<div class="silkband"><div class="t">★ ${esc(name)} ★</div><div class="s">寺田千代乃氏所有馬の所属記録（転厩した馬はのべ）</div></div>
+  app.innerHTML = `<div class="silkband"><div class="t">★ ${trainerLabel(name)} ★</div><div class="s">寺田千代乃氏所有馬の所属記録（転厩した馬はのべ）</div></div>
   ${statRow([[hs.length+'頭','所属馬'],[s.st+'戦','通算出走'],[s.wn+'勝','勝利'],[s.rate+'%','勝率'],[s.gr+'頭','重賞勝ち馬',1]])}
   ${thl.length?`<h2>厩舎の記録</h2><ul class="hlist">${thl.join('')}</ul>`:''}
   ${gradedHorses.length?`<div class="gbox"><div class="t">🏆 重賞勝ち馬（${gradedHorses.length}頭）</div><ul>${gradedHorses.slice().sort((a,b)=>(b.graded||[]).length-(a.graded||[]).length || (b.wins||0)-(a.wins||0)).map(h=>`<li>${linkHorse(h)}：${(h.graded||[]).map(g=>`${esc(g.date)} ${esc(g.place)} ${g.full?`<a href="#/race/${encodeURIComponent(g.rid)}"><b>${esc(g.race)}</b></a>`:`<b>${esc(g.race)}</b>`}${gpillHtml(g.grade)}`).join('、')}</li>`).join('')}</ul></div>`:''}
@@ -1252,7 +1282,7 @@ function genPage(y){
   </div>
   <p><a class="tag" href="#/gens">🏆 世代対決まとめへ →</a></p>
   <h2>メンバー（勝利数順）</h2>
-  <ul class="hlist">${ms.map(h=>`<li>${faceImg(h)}${linkHorse(h)}${h.graded_wins.length?` <span style="color:#e6a817">${'★'.repeat(h.graded_wins.length)}</span>`:''} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${esc(h.stable)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('')}</ul>
+  <ul class="hlist">${ms.map(h=>`<li>${faceImg(h)}${linkHorse(h)}${h.graded_wins.length?` <span style="color:#e6a817">${'★'.repeat(h.graded_wins.length)}</span>`:''} <span class="small">${esc(h.sex)}・父${esc(h.sire)}・${stableLabel(h)}・${h.starts}戦${h.wins}勝・${esc(statusOf(h))}</span></li>`).join('')}</ul>
   <p class="small">${prevY?`<a href="#/gen/${prevY}">← ${prevY}年生・${genName(prevY)}</a>　`:''}<a href="#/">トップへ</a>${nextY?`　<a href="#/gen/${nextY}">${nextY}年生・${genName(nextY)} →</a>`:''}</p>`;
 }
 let GENS = null, GSORT = { key: 'year', dir: 1 };
@@ -1377,7 +1407,7 @@ function vsPage(arg){
       ['毛色', h=>esc(dash(h.color)), h=>h.color],
       ['父', h=>`<a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a>`, h=>h.sire],
       ['母', h=>esc(dash(h.dam)), h=>h.dam],
-      ['厩舎', h=>esc(dash(h.stable)), h=>h.stable],
+      ['厩舎', h=>stableLabel(h), h=>h.stable],
       ['生産', h=>esc(dash(h.breeder)), h=>h.breeder],
       ['馬名由来', h=>esc(dash(h.origin)), null],
       ['通算成績', h=>`${h.starts}戦${h.wins}勝<button class="vspill" onclick="vsFold(this)">戦績 ▾</button>${raceList(h)}`, null],
