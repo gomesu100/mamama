@@ -110,6 +110,17 @@ table.races tr:nth-child(even) td{background:#fff8fa}
 .sharebar{display:inline-block;width:90px;height:9px;background:#fbe4ec;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}
 .sharebar i{display:block;height:100%;background:linear-gradient(90deg,#f4a7bd,#e86a92);border-radius:99px}
 .affbadge{display:inline-block;font-size:10.5px;font-weight:700;color:#a03a5c;background:#fdeef2;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.affbadge.aff-ritto{color:#1d4e89;background:#e3eefb;border-color:#b9d2f0}
+.affbadge.aff-miho{color:#a12b2b;background:#fbe7e7;border-color:#f0bcbc}
+.affbadge.aff-sonoda{color:#1e6b3a;background:#e2f3e7;border-color:#aedcbc}
+.affbadge.aff-monbetsu{color:#0f6e8c;background:#e0f4fa;border-color:#a8dcee}
+.affbadge.aff-kasamatsu{color:#7a4a1e;background:#f6ecdd;border-color:#e2c9a3}
+.affbadge.aff-kanazawa{color:#8a6d00;background:#fbf3d3;border-color:#ecd98a}
+.affbadge.aff-kochi{color:#b3540a;background:#fdeeda;border-color:#f5c48f}
+.affbadge.aff-nagoya{color:#5b3a8e;background:#efe7fa;border-color:#cdb8ec}
+.affbadge.aff-iwate{color:#26355e;background:#e6eaf5;border-color:#b3bedd}
+.affbadge.aff-mizusawa{color:#2e5a6b;background:#e2eff3;border-color:#a9ccd8}
+.affbadge.aff-fukuyama{color:#a03a5c;background:#fdeef2;border-color:#f3c3d2}
 .togpill{display:inline-block;font-size:10.5px;font-weight:700;color:#a03a5c;background:#fdeef2;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px;text-decoration:none}
 .fampill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:1px;text-decoration:none;border:1px solid}
 .fampill.toshio{color:#7a4d12;background:#fdf3d8;border-color:#e3c878}
@@ -804,14 +815,16 @@ function trainerParts(t){
   if(i < 0) return {aff:'', name:String(t||'')};
   return {aff:String(t).slice(0,i), name:String(t).slice(i+1)};
 }
+const AFF_CLASS={'栗東':'aff-ritto','美浦':'aff-miho','園田':'aff-sonoda','門別':'aff-monbetsu','笠松':'aff-kasamatsu','金沢':'aff-kanazawa','高知':'aff-kochi','名古屋':'aff-nagoya','岩手':'aff-iwate','水沢':'aff-mizusawa','福山':'aff-fukuyama'};
+function affBadge(aff){ return aff ? `<span class="affbadge ${AFF_CLASS[aff]||''}">${esc(aff)}</span>` : ''; }
 function trainerLabel(t){
   const {aff, name} = trainerParts(t);
-  return esc(name) + (aff ? `<span class="affbadge">${esc(aff)}</span>` : '');
+  return esc(name) + affBadge(aff);
 }
 function trainerLink(t){
   const {name} = trainerParts(t);
   const {aff} = trainerParts(t);
-  return `<a href="#/trainer/${encodeURIComponent(t)}">${esc(name)}</a>` + (aff ? `<span class="affbadge">${esc(aff)}</span>` : '');
+  return `<a href="#/trainer/${encodeURIComponent(t)}">${esc(name)}</a>` + affBadge(aff);
 }
 function stableLabel(h){
   // 馬の厩舎欄（例「昆貢(栗東)」）を名前＋所属バッジで表示。所属は調教師ページのキー側に合わせる
