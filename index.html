@@ -706,7 +706,7 @@ function horsePage(id){
     <tr><th>父</th><td>${parentHorse(h.sire, h.birth_year, '牡') ? sireLink(h.sire, h.birth_year) + ` <span class="small">（<a href="#/sire/${encodeURIComponent(h.sire)}">産駒一覧</a>）</span>` : `<a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a>`}</td></tr>
     <tr><th>母</th><td>${parentHorse((h.dam||'').split(/[(（]/)[0].trim(), h.birth_year, '牝') ? damLinkStr(h.dam, h.birth_year) + ` <span class="small">（<a href="#/dam/${encodeURIComponent((h.dam||'').split(/[(（]/)[0].trim())}">産駒一覧</a>）</span>` : `<a href="#/dam/${encodeURIComponent((h.dam||'').split(/[(（]/)[0].trim())}">${damLinkStr(h.dam, h.birth_year)}</a>`}</td></tr>
     <tr><th>牝系</th><td><a href="#/family/${encodeURIComponent(h.fno)}">${esc(dash(h.fno))}</a></td></tr>
-    <tr><th>生産</th><td>${breederLink(h.breeder)} <span class="small">（<a href="#/breeder/${encodeURIComponent(breederKey(h.breeder))}">同じ生産牧場の馬</a>）</span></td></tr>
+    <tr><th>生産</th><td>${breederLink(h.breeder)}</td></tr>
     <tr><th>セリ</th><td>${esc(dash(h.sale))}${saleIcons(h.sale_links, 1)}</td></tr>
     <tr><th>通算成績</th><td>${h.starts}戦${h.wins}勝</td></tr>
     <tr><th>獲得賞金</th><td>${esc(dash(h.prize))}</td></tr>
