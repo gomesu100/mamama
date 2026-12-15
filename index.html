@@ -354,6 +354,7 @@ function damLinkStr(d, childYear){
   return out + esc(rest);
 }
 function ancLink(name, childYear, sex){ const p = parentHorse(name, childYear, sex); return p ? linkHorse(p) : `<a href="#/anc/${encodeURIComponent(name)}">${esc(name)}</a>`; }
+function ancPlusHorse(name, childYear, sex){ const p = parentHorse(name, childYear, sex); return `<a href="#/anc/${encodeURIComponent(name)}">${esc(name)}</a>` + (p ? ` <a class="small" href="#/horse/${p.id}" title="${esc(p.name)}の個別ページへ">★個別ページ</a>` : ''); }
 function saleIcons(sl, label){ if(!sl) return ''; let s = ''; if(sl.catalog) s += ` <a href="${sl.catalog}" target="_blank" rel="noopener" title="セリカタログPDF">${label? '📖カタログ' : '📖'}</a>`; if(sl.video) s += ` <a href="${sl.video}${sl.t? '&t=' + sl.t + 's' : ''}" target="_blank" rel="noopener" title="セリのライブ配信アーカイブ">${label? '🎥セリ映像' : '🎥'}</a>`; return s; }
 function faceImg(h, cls){ return h.face ? `<img class="${cls||'faceS'}" src="${h.face}" alt="">` : ''; }
 function statusOf(h){ return h.status_label || '現役'; }
@@ -765,11 +766,11 @@ function pedSection(h, tabsInner){
       if(name) rows[idx*span].push({L, p, name, span});
     });
   }
-  const tbl = rows.map(cells=>`<tr>${cells.sort((a,b)=>a.L-b.L).map(c=>`<td rowspan="${c.span}" class="${c.p.endsWith('父')?'m':'f'}${dups[c.name]?' dup':''}">${ancLink(c.name, h.birth_year, c.p.endsWith('父')?'牡':'牝')}${dups[c.name]?' ★':''}</td>`).join('')}</tr>`).join('');
-  const crossLines = Object.entries(dups).sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).map(([name,ps])=>`<li>★ ${ancLink(name, h.birth_year, ps[0].endsWith('父')?'牡':'牝')} <span class="small">${esc(crossNotation(ps))}（${ps.map(esc).join('・')}）</span></li>`).join('');
+  const tbl = rows.map(cells=>`<tr>${cells.sort((a,b)=>a.L-b.L).map(c=>`<td rowspan="${c.span}" class="${c.p.endsWith('父')?'m':'f'}${dups[c.name]?' dup':''}">${ancPlusHorse(c.name, h.birth_year, c.p.endsWith('父')?'牡':'牝')}${dups[c.name]?' ★':''}</td>`).join('')}</tr>`).join('');
+  const crossLines = Object.entries(dups).sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).map(([name,ps])=>`<li>★ ${ancPlusHorse(name, h.birth_year, ps[0].endsWith('父')?'牡':'牝')} <span class="small">${esc(crossNotation(ps))}（${ps.map(esc).join('・')}）</span></li>`).join('');
   return `<h2 class="foldh" onclick="foldT(this)">血統表 <span class="farr">ひらく ▾</span></h2>
   <div class="foldbody" style="display:none"><div class="pedwrap"><table class="ped">${tbl}</table></div>
-  <p class="small">青＝牡、ピンク＝牝。★はこの馬の血統表の中で重複する祖先（クロス）。馬名を押すと、その馬が血統に入っている所有馬の一覧へ飛べます。</p>
+  <p class="small">青＝牡、ピンク＝牝。★はこの馬の血統表の中で重複する祖先（クロス）。馬名を押すと、その馬が血統に入っている所有馬の一覧へ飛べます。★個別ページは、千代乃氏所有馬として収録されている祖先の個別ページへのリンクです。</p>
   ${crossLines?`<h2>クロス</h2><ul class="xlist">${crossLines}</ul>`:''}${tabsInner||''}</div>`;
 }
 function ancPage(name){
@@ -1489,7 +1490,7 @@ function pedTableHtml(tree){
       if(name) rows[idx*span].push({L, p, name, span});
     });
   }
-  return `<div class="pedwrap"><table class="ped">${rows.map(cells=>`<tr>${cells.sort((a,b)=>a.L-b.L).map(c=>`<td rowspan="${c.span}" class="${c.p.endsWith('父')?'m':'f'}${dups[c.name]?' dup':''}">${ancLink(c.name, null, c.p.endsWith('父')?'牡':'牝')}${dups[c.name]?' ★':''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  return `<div class="pedwrap"><table class="ped">${rows.map(cells=>`<tr>${cells.sort((a,b)=>a.L-b.L).map(c=>`<td rowspan="${c.span}" class="${c.p.endsWith('父')?'m':'f'}${dups[c.name]?' dup':''}">${ancPlusHorse(c.name, null, c.p.endsWith('父')?'牡':'牝')}${dups[c.name]?' ★':''}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 function foalTreeOf(S, D){
   const sp = (EXTRA.ped||{})[S.id], dp = (EXTRA.ped||{})[D.id];
