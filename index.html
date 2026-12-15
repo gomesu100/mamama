@@ -335,6 +335,18 @@ const gpillCls = g => /^(GI|JpnI|JGI)$/.test(g)?'g1':/^(GII|JpnII|JGII)$/.test(g
 const gpillHtml = g => `<span class="gpill ${gpillCls(g)}">${esc(g)}</span>`;
 const byId = {}; HORSES.forEach(h=>byId[h.id]=h);
 function damName(d){ return (d||'').split(/[(（]/)[0].trim(); }
+// 生産牧場キー: 産地括弧と空白を除いた牧場名。表記ゆれ吸収は下のエイリアスのみ
+// （村上欽哉=村上欽哉牧場は同一牧場。ムラカミファームは別牧場なので混ぜない）
+const BREEDER_ALIAS = {'村上欽哉':'村上欽哉牧場'};
+function breederKey(b){ if(!b || b==='-') return ''; const k = b.split(/[(（]/)[0].trim(); return BREEDER_ALIAS[k] || k; }
+function breederLink(b){ const k = breederKey(b); return k ? `<a href="#/breeder/${encodeURIComponent(k)}">${esc(b)}</a>` : esc(dash(b)); }
+function breederPage(name){
+  const hs = HORSES.filter(h=>breederKey(h.breeder)===name).sort((a,b)=>a.birth<b.birth?-1:a.birth>b.birth?1:0);
+  const locs = [...new Set(hs.map(h=>{ const m=/[(（]([^)）]+)[)）]/.exec(h.breeder||''); return m?m[1]:''; }).filter(Boolean))];
+  app.innerHTML = `<h1>生産 ${esc(name)}${locs.length?` <span class="small">（${esc(locs.join('・'))}）</span>`:''}</h1>`
+    + `<p class="small">この牧場で生産された収録馬 ${hs.length}頭（生年順）</p>`
+    + `<ul class="hlist">${hs.map(h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・父${sireLink(h.sire, h.birth_year)}・母${damLinkStr(h.dam, h.birth_year)}・${h.starts}戦${h.wins}勝</span></li>`).join('')}</ul>`;
+}
 function linkHorse(h){ return `<a href="#/horse/${h.id}">${esc(h.name)}</a>`; }
 const byName = {}; HORSES.forEach(h=>{ (byName[h.name] ||= []).push(h); });
 function parentHorse(name, childYear, sex){
@@ -599,8 +611,8 @@ function searchPage(q0){
     if(js.length) parts.push(`<h2>騎手（${js.length}人）</h2><ul class="hlist">${js.map(n=>`<li><a href="#/jockey/${encodeURIComponent(n)}">${esc(n)}</a> <span class="small">騎乗${jockeyMap()[n].length}回・${jockeyMap()[n].filter(x=>x.r.fin==='1').length}勝</span></li>`).join('')}</ul>`);
     const tset = new Set(); HORSES.forEach(h=>stablesOf(h).forEach(t=>{ if(strHit(t, q)) tset.add(t); }));
     if(tset.size) parts.push(`<h2>調教師（${tset.size}人）</h2><ul class="hlist">${[...tset].sort().map(t=>`<li>${trainerLink(t)} <span class="small">所属${HORSES.filter(h=>stablesOf(h).includes(t)).length}頭</span></li>`).join('')}</ul>`);
-    const bset = new Set(); HORSES.forEach(h=>{ if(h.breeder && h.breeder!=='-' && strHit(h.breeder, q)) bset.add(h.breeder); });
-    if(bset.size) parts.push(`<h2>生産者（${bset.size}件）</h2><ul class="hlist">${[...bset].sort().map(b=>`<li><a href="#/breeder/${encodeURIComponent(b)}">${esc(b)}</a> <span class="small">生産${HORSES.filter(h=>h.breeder===b).length}頭</span></li>`).join('')}</ul>`);
+    const bset = new Set(); HORSES.forEach(h=>{ const k=breederKey(h.breeder); if(k && strHit(h.breeder, q)) bset.add(k); });
+    if(bset.size) parts.push(`<h2>生産者（${bset.size}件）</h2><ul class="hlist">${[...bset].sort().map(b=>`<li><a href="#/breeder/${encodeURIComponent(b)}">${esc(b)}</a> <span class="small">生産${HORSES.filter(h=>breederKey(h.breeder)===b).length}頭</span></li>`).join('')}</ul>`);
     const metas = Object.entries(EXTRA.meta||{}).filter(([rid,m])=>strHit(m.race, q)).map(([rid,m])=>({rid, m})).sort((a,b)=> a.m.date<b.m.date?1:-1);
     if(metas.length) parts.push(`<h2>レース（${metas.length}件）</h2><ul class="hlist">${metas.slice(0,80).map(({rid,m})=>`<li><a href="#/race/${encodeURIComponent(rid)}">${esc(m.race)}</a> <span class="small">${esc(m.date)} ${esc(m.place)}${esc(m.rnd)}R（${esc(dash(m.grade))}）</span></li>`).join('')}</ul>${metas.length>80?'<p class="small">※新しい順に80件まで表示しています。</p>':''}`);
     box.innerHTML = parts.length ? parts.join('') : '<p>見つかりませんでした。別のキーワードで試してみてください。</p>';
@@ -694,7 +706,7 @@ function horsePage(id){
     <tr><th>父</th><td>${parentHorse(h.sire, h.birth_year, '牡') ? sireLink(h.sire, h.birth_year) + ` <span class="small">（<a href="#/sire/${encodeURIComponent(h.sire)}">産駒一覧</a>）</span>` : `<a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a>`}</td></tr>
     <tr><th>母</th><td>${parentHorse((h.dam||'').split(/[(（]/)[0].trim(), h.birth_year, '牝') ? damLinkStr(h.dam, h.birth_year) + ` <span class="small">（<a href="#/dam/${encodeURIComponent((h.dam||'').split(/[(（]/)[0].trim())}">産駒一覧</a>）</span>` : `<a href="#/dam/${encodeURIComponent((h.dam||'').split(/[(（]/)[0].trim())}">${damLinkStr(h.dam, h.birth_year)}</a>`}</td></tr>
     <tr><th>牝系</th><td><a href="#/family/${encodeURIComponent(h.fno)}">${esc(dash(h.fno))}</a></td></tr>
-    <tr><th>生産</th><td>${esc(dash(h.breeder))}</td></tr>
+    <tr><th>生産</th><td>${breederLink(h.breeder)} <span class="small">（<a href="#/breeder/${encodeURIComponent(breederKey(h.breeder))}">同じ生産牧場の馬</a>）</span></td></tr>
     <tr><th>セリ</th><td>${esc(dash(h.sale))}${saleIcons(h.sale_links, 1)}</td></tr>
     <tr><th>通算成績</th><td>${h.starts}戦${h.wins}勝</td></tr>
     <tr><th>獲得賞金</th><td>${esc(dash(h.prize))}</td></tr>
@@ -1457,7 +1469,7 @@ function vsPage(arg){
       ['父', h=>`<a href="#/sire/${encodeURIComponent(h.sire)}">${esc(dash(h.sire))}</a>`, h=>h.sire],
       ['母', h=>esc(dash(h.dam)), h=>h.dam],
       ['厩舎', h=>stableLabel(h), h=>h.stable],
-      ['生産', h=>esc(dash(h.breeder)), h=>h.breeder],
+      ['生産', h=>breederLink(h.breeder), h=>breederKey(h.breeder)],
       ['馬名由来', h=>esc(dash(h.origin)), null],
       ['通算成績', h=>`${h.starts}戦${h.wins}勝<button class="vspill" onclick="vsFold(this)">戦績 ▾</button>${raceList(h)}`, null],
       ['獲得賞金', h=>esc(dash(h.prize)), null],
@@ -1800,7 +1812,7 @@ function route(){
   else if(page==='search') searchPage(parts[1] ? decodeURIComponent(parts.slice(1).join('/')) : '');
   else if(page==='vs') vsPage(parts[1] || '');
   else if(page==='mating') matingPage(parts[1] || '');
-  else if(page==='breeder'){ const b=decodeURIComponent(parts.slice(1).join('/')); listPage('生産者 '+b, h=>h.breeder===b, h=>`<li>${linkHorse(h)} <span class="small">${esc(h.birth_year)}年生・父${sireLink(h.sire, h.birth_year)}・${h.starts}戦${h.wins}勝</span></li>`); }
+  else if(page==='breeder'){ breederPage(breederKey(decodeURIComponent(parts.slice(1).join('/')))); }
   else if(page==='horse') horsePage(parts[1]);
   else if(page==='race') racePage(decodeURIComponent(parts.slice(1).join('/')));
   else if(page==='opp') oppPage(decodeURIComponent(parts.slice(1).join('/')));
