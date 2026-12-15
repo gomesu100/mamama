@@ -334,7 +334,7 @@ const gnumHtml = (num, F) => { if(num==null) return ''; const s = FRAME_STYLE[fr
 const gpillCls = g => /^(GI|JpnI|JGI)$/.test(g)?'g1':/^(GII|JpnII|JGII)$/.test(g)?'g2':/^(GIII|JpnIII|JGIII|重賞)$/.test(g)?'g3':g==='L'?'gl':/OP/.test(g)?'gop':/^(3勝クラス|1600万以下)$/.test(g)?'g3c':/^(2勝クラス|1000万以下)$/.test(g)?'g2c':/^(1勝クラス|500万以下)$/.test(g)?'g1c':g==='新馬'?'gshin':/未勝利/.test(g)?'gmi':/^障/.test(g)?'gsho':/^[A-CS]/.test(g)?'gloc':'gx';
 const gpillHtml = g => `<span class="gpill ${gpillCls(g)}">${esc(g)}</span>`;
 const byId = {}; HORSES.forEach(h=>byId[h.id]=h);
-function damName(d){ const m=(d||'').match(/^(.*?)（/); return m?m[1]:d; }
+function damName(d){ return (d||'').split(/[(（]/)[0].trim(); }
 function linkHorse(h){ return `<a href="#/horse/${h.id}">${esc(h.name)}</a>`; }
 const byName = {}; HORSES.forEach(h=>{ (byName[h.name] ||= []).push(h); });
 function parentHorse(name, childYear, sex){
